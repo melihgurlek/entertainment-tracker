@@ -1,0 +1,19 @@
+# Design: One Ticket
+
+**One idea:** the poster is a ticket, and watching an episode tears off its stub. Everything else stays
+quiet. The working reference is `docs/mockups/one-ticket.html`.
+
+- **Stub:** the only thing that marks the next episode, on Continue and on the title page; movies get the
+  same one. Paper colour, big label ("Episode 29"), episode name under it, round check button. Bitten top
+  corners and a perforated edge. It falls for 480 ms, with a haptic tick, and the next one is already there.
+- **Colour:** taken from the poster. Its strongest hue at 19% lightness and at most 27% saturation fills the
+  screen, with white text; the paper is the same hue at 94%. Library, Search and Settings are neutral
+  `#20272B` with paper `#EDF0F1`. There is no light theme and no accent colour.
+- **Type:** Schibsted Grotesk only (it has ğ ş ı İ). Stub 31, title 26, row 18, navigation 17, body 16.
+  The stub label shrinks to fit and never wraps.
+- **Shape:** ticket corners 14, buttons and bars 12, posters 5 to 9. Nothing has a shadow.
+- **Motion:** only the tear, the colour change (400 ms), and short fades between screens. Android's
+  "remove animations" setting turns them off.
+- **Words:** plain and short. The button says what happens, and the message afterwards uses the same word.
+- **Touch:** at least 48 dp. Undo stays for 6 seconds, above the navigation.
+- **Missing poster:** a plain block with the title on it.

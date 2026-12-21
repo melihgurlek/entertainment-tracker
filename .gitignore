@@ -11,3 +11,4 @@ build/
 .env*
 .DS_Store
 docs/mockups/img/
+.claude/settings.local.json

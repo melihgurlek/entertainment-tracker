@@ -6,7 +6,7 @@
 
 Two tabs, plus search and a title page.
 
-1. **Continue:** one show at a time, most recently watched first. The poster is a ticket: tap the stub
+1. **Continue:** one show at a time. First is the show you watched last, or whose next episode came out last. The poster is a ticket: tap the stub
    to tear it off and mark the episode, with undo. Swipe, or tap a small poster, to switch show. The app
    opens here, or on Library when nothing is in progress.
 2. **Library:** poster grid with Watching / Watchlist / Finished / Dropped, and one filter: all, movies,
@@ -27,6 +27,8 @@ Settings holds only export, import and the TMDB credit.
   or go back to it. Nothing unmarks several episodes without asking.
 - The next episode is the one after the furthest watched, so a single unmarked old episode doesn't pull
   the show back.
+- The order of Continue is set when it's opened and never changes under a thumb. A backlog doesn't jump
+  forward every week, because its next episode came out long ago.
 - Taps are ignored while a stub is falling, so a double tap can't mark two episodes.
 - Specials (season 0) are the last entry in the season picker and don't count toward progress. Tapping one
   marks only that one, never the ones before it.
@@ -57,7 +59,8 @@ TMDB is the only source. Data lives in Room on the phone.
 
 - `Title`: source, sourceId, kind (movie/show), isAnime, name, year, poster path, status, fetchedAt
 - `Episode`: titleId, TMDB episode id, season, number, name, airDate
-- `Entry`: titleId, state (watchlist/watching/finished/dropped), rating?, note?, dates, updatedAt
+- `Entry`: titleId, listing (watchlist/watching/dropped), rating?, note?, addedAt, activeAt. Finished and
+  caught up are worked out from the watches, never stored.
 - `Watch`: titleId, episode id + season + number (null for a movie), watchedAt
 
 `Title` and `Episode` are a replaceable cache. `Entry` and `Watch` are the user's data, and a metadata
