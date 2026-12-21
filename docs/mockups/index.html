@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Visual directions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Schibsted+Grotesk:wght@400..800&family=Sofia+Sans:wght@400..800&family=Sofia+Sans+Extra+Condensed:wght@600..900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #4b8dff;outline-offset:2px}
+body{background:#c9ced3;color:#1b2430;font:16px/1.45 "Sofia Sans",sans-serif;padding:40px}
+section{margin-bottom:72px}section>h2{font-size:30px;line-height:1.1}section>p{max-width:66ch;margin:8px 0 24px}
+.row{display:flex;gap:28px;overflow-x:auto;padding-bottom:12px}figure{flex:none}figcaption{margin-top:10px}
+.ph{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.body{flex:1;overflow:auto;scrollbar-width:none;min-height:0}.ph img{display:block;object-fit:cover}
+.nav{display:flex;align-items:center;height:76px;flex:none;padding:0 24px 8px;gap:28px;font-weight:650;font-size:17px}
+.nav button{min-height:48px;opacity:.6}.nav .on{opacity:1}.nav .s{margin-left:auto;opacity:1;width:48px;display:grid;place-items:center}
+.snack{position:absolute;left:16px;right:16px;bottom:88px;min-height:52px;padding:0 18px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;font-weight:600;transform:translateY(150px);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:5}
+.snack.show{transform:none}.snack button{min-height:48px;font-weight:800;padding-left:16px}
+.states{display:flex;gap:20px;padding:28px 20px 6px;font-size:22px;font-weight:750}.states button{opacity:.5;min-height:48px}.states .on{opacity:1}
+.filt{display:flex;gap:8px;padding:0 20px 16px;font-size:15px;font-weight:600}.filt button{min-height:40px;padding:0 14px;border-radius:20px}
+.nop{display:flex;align-items:end;padding:10px;font-weight:750;line-height:1.1;overflow:hidden}
+.facts{opacity:.78}.stars{font-size:28px;letter-spacing:5px}
+
+/* A poster */
+.A{background:var(--c);color:#fff;font-family:"Schibsted Grotesk";transition:background .35s}
+.A .car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:44px 33px 0;scrollbar-width:none;flex:none}
+.A .car img,.A .car .nop{width:324px;height:486px;border-radius:10px;scroll-snap-align:center;flex:none}
+.A .now{padding:20px 33px 0;flex:1}.A .now h3{font-size:25px;line-height:1.15;letter-spacing:-.01em;height:58px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.A .now p{height:24px;opacity:.85}.A .go{width:100%;height:64px;border-radius:32px;background:#fff;color:var(--c);text-align:center;font-weight:750;font-size:19px;margin-top:16px}
+.A .go:active{transform:scale(.97)}.A .nav{padding:0 33px 8px}.A .snack{background:#fff;color:#111827;bottom:14px}
+.A .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.A .grid>*{width:100%;aspect-ratio:2/3}
+.A .filt .on{background:#fff;color:var(--c)}.A .nop{background:#47566b}
+.A .hero{height:300px;width:100%;mask:linear-gradient(#000 55%,transparent)}
+.A .tt{padding:0 24px;margin-top:-34px;position:relative}.A .tt h3{font-size:31px;line-height:1.08;letter-spacing:-.02em}
+.A .ep{display:flex;gap:14px;align-items:center;min-height:62px;width:100%}.A .ep b{width:34px;font-size:18px}.A .ep span{flex:1;line-height:1.25}.A .ep i{width:30px;height:30px;border-radius:50%;border:2px solid #fff9;display:grid;place-items:center;font-style:normal}.A .ep.w i{background:#fff;color:var(--c);border-color:#fff}.A .ep.w span{opacity:.65}
+
+/* B ticket */
+.B{background:#173f45;color:#f3f7f4;font-family:"Bricolage Grotesque"}
+.B h2.h{font-size:34px;font-weight:750;font-stretch:80%;padding:40px 20px 18px;line-height:1}
+.tk{display:flex;height:138px;margin:0 16px 14px;position:relative;color:#1d2521}
+.tk .m{flex:1;display:flex;background:var(--p);border-radius:8px 0 0 8px;overflow:hidden;min-width:0;-webkit-mask:radial-gradient(circle 8px at 100% 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 100% 100%,transparent 98%,#000) bottom/100% 51% no-repeat}
+.tk .m img{width:92px;height:138px;flex:none}.tk .x{padding:14px 10px 12px 14px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.tk h3{font-size:21px;line-height:1.05;font-stretch:82%;font-weight:750}.tk p{font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk .stub{width:98px;flex:none;position:relative}.tk .st{position:absolute;inset:0;background:var(--p);border-radius:0 8px 8px 0;border-left:2px dashed #1d252188;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;-webkit-mask:radial-gradient(circle 8px at 0 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 0 100%,transparent 98%,#000) bottom/100% 51% no-repeat}
+.st b{font-size:44px;line-height:1;font-stretch:75%;font-weight:800}.st b.l{font-size:36px}.st small{font-size:15px;font-weight:600}
+.st.tear{z-index:2;transform-origin:0 100%;animation:tear .5s cubic-bezier(.5,0,.9,.5) forwards}@keyframes tear{30%{transform:rotate(9deg) translateX(5px)}100%{transform:rotate(24deg) translate(70px,190px);opacity:0}}
+.B .snack{background:#f3f7f4;color:#173f45}.B .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 16px}.B .grid>*{width:100%;aspect-ratio:2/3;border-radius:6px}
+.B .filt button{border-radius:6px;background:#ffffff1c}.B .filt .on{background:#f4cf5d;color:#1d2521}.B .nop{background:#ef9f8f;color:#1d2521}
+.roll{margin:18px 16px 0;color:#1d2521}.roll button{display:flex;width:100%;align-items:center;gap:14px;min-height:62px;background:#f4cf5d;padding:0 16px;border-bottom:2px dashed #173f4577}.roll button:first-child{border-radius:8px 8px 0 0}
+.roll b{font-size:26px;font-stretch:75%;width:36px}.roll span{flex:1;line-height:1.2}.roll i{width:26px;height:26px;border-radius:50%;border:2px solid #1d252177}.roll .w i{background:#173f45;border-color:#173f45}.roll .w span{opacity:.7}
+
+/* C counter */
+.C{background:#e4ebfa;color:#17246b;font-family:"Sofia Sans"}
+.C .r{display:flex;align-items:stretch;padding:0 0 0 20px;height:164px;border-bottom:1.5px solid #17246b2e}
+.C .r>img{width:80px;height:120px;border-radius:4px;align-self:center;flex:none}.C .r .x{flex:1;padding:22px 6px 0 16px;min-width:0}
+.C .r h3{font-size:19px;line-height:1.15;font-weight:750}.C .r p{line-height:1.25;margin-top:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.num{font-family:"Sofia Sans Extra Condensed";font-weight:850;font-size:124px;line-height:164px;height:164px;overflow:hidden;min-width:116px;padding:0 18px 0 8px;text-align:right!important;letter-spacing:-.02em;color:#2440e0;flex:none}
+.num.l{font-size:92px}.num span{display:block;height:164px;transition:transform .38s cubic-bezier(.3,1.3,.5,1)}.num:active{background:#2440e014}
+.C .top{height:28px}.C .snack{background:#17246b;color:#fff}.C .filt button{background:#fff8}.C .filt .on{background:#2440e0;color:#fff}
+.C .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 20px}.C .grid>*{width:100%;aspect-ratio:2/3;border-radius:4px}.C .nop{background:#ffb84d;font-size:14px}
+.C .hd{display:flex;gap:18px;padding:40px 20px 16px}.C .hd img{width:116px;height:174px;border-radius:5px;flex:none}.C .hd h3{font-size:27px;line-height:1.08;font-weight:800;margin-bottom:8px}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:0 20px}.cells button{height:54px;border-radius:5px;background:#fff;text-align:center;font:700 29px/54px "Sofia Sans Extra Condensed"}.cells .w{background:#2440e0;color:#fff}.cells .n{box-shadow:inset 0 0 0 3px #2440e0;color:#2440e0}
+.C .sel{padding:16px 20px;line-height:1.3}
+.empty{padding:0 33px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}.empty h3{font-size:30px;line-height:1.1}.empty button{align-self:start;height:56px;padding:0 24px;border-radius:28px;font-weight:750;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+</style>
+<section><h2>A. Poster</h2><p>One show at a time. The artwork fills the screen and sets the colour. Swipe between shows, press one big button.</p><div class="row" id="A"></div></section>
+<section><h2>B. Ticket</h2><p>Every show is a ticket. Tap the stub to tear it off and the next episode is underneath.</p><div class="row" id="B"></div></section>
+<section><h2>C. Counter</h2><p>The episode number is the button. Tap it and it rolls to the next one. Long shows become a grid of numbers.</p><div class="row" id="C"></div></section>
+<p>This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
+<script>
+const shows=()=>[
+{id:209867,t:"Frieren: Beyond Journey's End",c:"#2f5c6b",p:"#a9d3c0",n:29,e:["Shall We Go, Then?","The Hero of the South","Somewhere She'd Like","Other People's Homes"]},
+{id:37854,t:"One Piece",c:"#1d4f91",p:"#f4cf5d",n:1156,e:["The Long-sought Elbaph! The Big Reunion Banquet!","Nami in a Fix! An Adventure in Block Kingdom","A Quest in the Land of Mystery! The Secret of the Sun God"]},
+{id:40417,t:"Leyla ile Mecnun",c:"#7a3b2e",p:"#f2a7a0",s:2,n:11,e:["Hayat, Damarlarından Tutup Zorla İçine Çeker İnsanı","Sarı Bıyık","Gerçek Kesit"]},
+{id:95396,t:"Severance",c:"#27506e",p:"#a8c8ec",s:2,n:4,e:["Woe's Hollow","Trojan's Horse","Attila"]}];
+const lib=[438631,129,1429,372058,0,31911,1091,265169,2316,30984,46195,120089,32519,693134,115678],$=(h)=>{const d=document.createElement("div");d.innerHTML=h;return d.firstElementChild};
+const eps=[["26","The Height of Magic",1],["27","An Era of Humans",1],["28","It Would Be Embarrassing When We Met Again",1],["29","Shall We Go, Then?"],["30","The Hero of the South"],["31","Somewhere She'd Like"],["32","Other People's Homes"],["33","Logistics in the Northern Plateau"],["34","A Demon-Slaying Request"]];
+const mag='<svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M17 17l6 6"/></svg>';
+const nav=i=>`<div class="nav"><button class="${i?"":"on"}">Continue</button><button class="${i?"on":""}">Library</button><button class="s" aria-label="Search">${mag}</button></div>`;
+const img=(i,b="")=>i?`<img src="img/${i}${b}.jpg" alt="">`:`<div class="nop">Kış Güneşi</div>`;
+const lab=(s,n)=>s.s?`Season ${s.s}, episode ${n}`:`Episode ${n}`;
+function phone(d,cap,html,st=""){const f=$(`<figure><div class="ph ${d}" style="${st}">${html}<div class="snack" role="status"><span></span><button>Undo</button></div></div><figcaption>${cap}</figcaption></figure>`);document.getElementById(d).append(f);return f.firstElementChild}
+function snack(p,m,u){const s=p.querySelector(".snack");s.firstChild.textContent=m;s.classList.add("show");clearTimeout(p.t);p.t=setTimeout(()=>s.classList.remove("show"),4000);s.lastChild.onclick=()=>{u();s.classList.remove("show")}}
+const libr=`<div class="body"><div class="states"><button class="on">Watchlist</button><button>Finished</button><button>Dropped</button></div><div class="filt"><button class="on">All</button><button>Movies</button><button>Shows</button><button>Anime</button></div><div class="grid">${lib.map(i=>img(i)).join("")}</div></div>${nav(1)}`;
+const empty=(st)=>`<div class="body"><div class="empty"><h3>Nothing in progress</h3><p>Search for a show and mark the last episode you saw. It will be waiting here.</p><button style="${st}">Find a show</button></div></div>${nav(0)}`;
+const facts=`<p class="facts">Anime from 2023, 38 episodes</p><div class="stars" aria-label="Rated 4 of 5">★★★★<span style="opacity:.35">★</span></div>`;
+// A
+{const D=shows();let k=0;const p=phone("A","Continue. Swipe the posters, press the button.",`<div class="car">${D.map(s=>img(s.id)).join("")}</div><div class="now"><p></p><h3></h3><button class="go"></button></div>${nav(0)}`);
+const car=p.querySelector(".car"),r=()=>{const s=D[k],i=s.i||0;p.style.setProperty("--c",s.c);p.querySelector(".now p").textContent=lab(s,s.n+i);p.querySelector(".now h3").textContent=s.e[i];p.querySelector(".go").textContent="Watched"};
+car.onscroll=()=>{const n=Math.max(0,Math.min(D.length-1,Math.round(car.scrollLeft/336)));if(n!=k){k=n;r()}};
+p.querySelector(".go").onclick=()=>{const s=D[k];if((s.i||0)>=s.e.length-1)return;s.i=(s.i||0)+1;r();snack(p,`${lab(s,s.n+s.i-1)} watched`,()=>{s.i--;r()})};r();
+phone("A","Library",libr,"--c:#2a3950");
+phone("A","Title page",`<div class="body"><img class="hero" src="img/209867-bg.jpg" alt=""><div class="tt"><h3>Frieren: Beyond Journey's End</h3>${facts}<div style="margin-top:12px">${eps.map(e=>`<button class="ep ${e[2]?"w":""}"><b>${e[0]}</b><span>${e[1]}</span><i>${e[2]?"✓":""}</i></button>`).join("")}</div></div></div>`,"--c:#2f5c6b");
+phone("A","Nothing in progress",empty("background:#fff;color:#2a3950"),"--c:#2a3950")}
+// B
+{const D=shows();const p=phone("B","Continue. Tap a stub to tear it.",`<div class="body"><h2 class="h">Continue</h2>${D.map(s=>`<div class="tk" style="--p:${s.p}"><div class="m">${img(s.id)}<div class="x"><h3>${s.t}</h3><p></p></div></div><div class="stub"></div></div>`).join("")}</div>${nav(0)}`);
+p.querySelectorAll(".tk").forEach((el,j)=>{const s=D[j];s.i=0;const stub=el.querySelector(".stub"),mk=()=>$(`<button class="st" aria-label="Mark ${lab(s,s.n+s.i)} watched"><small>${s.s?"Season "+s.s:"Episode"}</small><b class="${s.n>999?"l":""}">${s.n+s.i}</b></button>`);
+const draw=()=>{stub.replaceChildren(mk());bind()},bind=()=>{el.querySelector("p").textContent=s.e[s.i];stub.firstChild.onclick=()=>{if(s.i>=s.e.length-1)return;const old=stub.firstChild;s.i++;const nw=mk();stub.prepend(nw);bind();old.classList.add("tear");old.onanimationend=()=>old.remove();snack(p,`${lab(s,s.n+s.i-1)} watched`,()=>{s.i--;draw()})}};draw()});
+phone("B","Library",libr);
+phone("B","Title page. Watched episodes are punched.",`<div class="body"><div class="tk" style="--p:#f4cf5d;height:190px;margin-top:44px"><div class="m" style="border-radius:8px;-webkit-mask:none"><img src="img/209867.jpg" alt="" style="width:127px;height:190px"><div class="x"><h3 style="font-size:27px">Frieren: Beyond Journey's End</h3><div>${facts}</div></div></div></div><div class="roll">${eps.map(e=>`<button class="${e[2]?"w":""}"><b>${e[0]}</b><span>${e[1]}</span><i></i></button>`).join("")}</div></div>`);
+phone("B","Nothing in progress",empty("background:#f4cf5d;color:#1d2521;border-radius:8px"))}
+// C
+{const D=shows();const p=phone("C","Continue. Tap a number.",`<div class="body"><div class="top"></div>${D.map(s=>`<div class="r">${img(s.id)}<div class="x"><h3>${s.t}</h3><p></p></div><button class="num ${s.n>999?"l":""}">${s.e.map((_,i)=>`<span>${s.n+i}</span>`).join("")}</button></div>`).join("")}</div>${nav(0)}`);
+p.querySelectorAll(".r").forEach((el,j)=>{const s=D[j];s.i=0;const b=el.querySelector(".num"),r=()=>{b.querySelectorAll("span").forEach(x=>x.style.transform=`translateY(${-164*s.i}px)`);b.setAttribute("aria-label",`Mark ${lab(s,s.n+s.i)} watched`);el.querySelector("p").textContent=(s.s?`Season ${s.s}. `:"")+s.e[s.i]};b.onclick=()=>{if(s.i>=s.e.length-1)return;s.i++;r();snack(p,`${lab(s,s.n+s.i-1)} watched`,()=>{s.i--;r()})};r()});
+phone("C","Library",libr);
+const q=phone("C","Title page. Tap a number to mark everything up to it.",`<div class="body"><div class="hd"><img src="img/209867.jpg" alt=""><div><h3>Frieren: Beyond Journey's End</h3>${facts}</div></div><p class="sel"></p><div class="cells"></div></div>`);let w=28;const cells=q.querySelector(".cells"),r=()=>{cells.innerHTML=Array.from({length:38},(_,i)=>`<button class="${i<w?"w":i==w?"n":""}">${i+1}</button>`).join("");q.querySelector(".sel").innerHTML=w<38?`<b>Next is episode ${w+1}</b><br>${(eps.find(e=>e[0]==w+1)||[,""])[1]}`:"<b>All 38 watched</b>";[...cells.children].forEach((b,i)=>b.onclick=()=>{const o=w;w=i+1;r();snack(q,`Watched up to ${w}`,()=>{w=o;r()})})};r();
+phone("C","Nothing in progress",empty("background:#2440e0;color:#fff"))}
+</script></html>
