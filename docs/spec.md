@@ -27,6 +27,15 @@ Settings holds only export, import and the TMDB credit.
 - Rating is never forced and never interrupts.
 - Everything already added works offline.
 
+## Naming and numbering
+
+- Turkish titles show their original name ("Gibi", not "As If"). Everything else shows the English one.
+- Season is shown only when it says something: "S2 E4" normally, "Episode 48" when a show has a single
+  season or numbers its episodes straight through (One Piece 1156, not S23 E1156).
+- Never compute an episode number from its position. TMDB's own number is used, and it may have gaps.
+- A season with no episodes yet is hidden. An episode without a date counts as unaired, except
+  specials, which can always be marked.
+
 ## Not in v1
 
 Social features, feeds, recommendations, stats, streaks, notifications, cast pages, trailers,
