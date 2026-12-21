@@ -7,7 +7,7 @@
 - [x] Check 21 titles on TMDB: seasons, episode numbering, dates, posters
 - [x] Decide: TMDB only, or revisit the source for anime
 
-**Now: phase 1, design**
+**Phase 1, design (done)**
 - [x] Write the v1 spec
 - [x] Three visual directions: Continue, Library, Title page
 - [x] Compare with mockups from five other AIs, all with real posters (`docs/mockups/compare.html`)
@@ -17,24 +17,27 @@
 - [x] One Ticket: a single idea, the poster is the ticket (`docs/mockups/one-ticket.html`)
 - [x] Three design critics, and fixes for what they found
 - [x] Second round with three new critics, and fixes
-- [ ] Melih: approve One Ticket, or say what to change
+- [x] Melih: approved One Ticket, with new episodes moving a show to the front
 - [x] Mock the remaining screens: search, settings, add flow
-- [ ] Record it in `docs/design.md`
+- [x] Record it in `docs/design.md`
 
-**Phase 2, core loop on the phone**
-- [ ] Project scaffold (from wordwidget), `core` and `app` modules
-- [ ] Next-episode and state rules with tests
-- [ ] Room database and TMDB client
-- [ ] Search, add, Continue, mark watched, undo
-- [ ] Verify agent, run once end to end
-- [ ] Melih: accept the USB debugging prompt, then use the app for a few days
+**Now: phase 2, core loop on the phone**
+- [x] Project scaffold (from wordwidget), `core` and `app` modules
+- [x] Next-episode and state rules with tests
+- [x] Room database and TMDB client
+- [x] Search, add, Continue, mark watched, undo
+- [x] Write the verify agent (`.claude/agents/verify.md`)
+- [ ] Run it once end to end; it's a draft until then
+- [ ] Install the latest build on the phone (the season list fix isn't on it yet)
+- [x] Melih: accept the USB debugging prompt
+- [ ] Melih: use the app for a few days, and settle the name (it's called "Ticket" for now)
 
 **Phase 3, Library and title page**
-- [ ] Library grid with states and filter
-- [ ] Title page: seasons, "watched up to here", rating, note
+- [x] Library grid with states and filter
+- [x] Title page: seasons, "watched up to here", rating, note
 
 **Phase 4, keep the data safe**
-- [ ] Metadata refresh job
+- [x] Metadata refresh job
 - [ ] Offline and error states
 - [ ] Export, import, Android Auto Backup
 
@@ -89,3 +92,17 @@
   episode labels wrapped on small phones, a misplaced arrow, specials had no design, Undo could lose a rating.
 - Not changed: on short phones the Undo bar covers part of the small posters. The suggested alternative puts
   it over the bottom navigation, which the first round found worse (Undo next to Search).
+
+### 2026-12-22, the app
+- Decided: Continue puts the show you watched last, or whose next episode came out last, first. If many
+  shows at once turn out to be a nuisance, the row of small posters can open as a grid.
+- Done: first working app, on Melih's phone (release build, 1.9 MB). Search, add, Continue with tear and
+  undo, title page with seasons and specials, Library, rating, note, drop, remove. The title page and
+  Library came along early because starting a show partway needs the episode list.
+- Done: shows in progress refresh daily when the app opens, the rest every 60 days. No background job yet.
+- Changed from the plan: no navigation library; five screens fit in a small list the app keeps itself.
+- Found and fixed: the season list opened at the top, far from the current season of a long show.
+- Missing: export and import. Until then the data is only on the phone, plus Android's own backup if it's on.
+- Checked on the emulator: search, start partway, tear, double tap, undo, One Piece's season list. 17 automated
+  tests pass. Not checked yet: restart in airplane mode, movies, Library, Turkish shows, remove, and the season
+  list fix.

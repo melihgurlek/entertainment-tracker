@@ -1,0 +1,102 @@
+package com.melihgurlek.ticket.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.melihgurlek.ticket.core.Kind
+import com.melihgurlek.ticket.core.Shelf
+import com.melihgurlek.ticket.data.SearchResult
+
+@Composable
+fun SearchScreen(model: TicketModel) {
+    val box = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) { if (model.query.isEmpty()) box.requestFocus() }
+    Column(Modifier.fillMaxSize()) {
+        BasicTextField(
+            model.query, model::type,
+            Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp).fillMaxWidth().focusRequester(box).semantics { contentDescription = "Search" },
+            textStyle = Type.body.copy(fontSize = 18.sp, color = Ink), singleLine = true, cursorBrush = SolidColor(Ink),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions { model.look(); keyboard?.hide() },
+            decorationBox = { field ->
+                Box(Modifier.heightIn(min = 56.dp).background(Neutral.paper, RoundedCornerShape(12.dp)).padding(horizontal = 18.dp), Alignment.CenterStart) {
+                    if (model.query.isEmpty()) Text("Movies, shows and anime", color = Ink.copy(alpha = .7f), fontSize = 18.sp)
+                    field()
+                }
+            },
+        )
+        when (val f = model.found) {
+            Found.Idle -> {}
+            Found.Looking -> Text("Searching", Modifier.padding(20.dp).alpha(.78f))
+            Found.Failed -> Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
+                Text("Search needs a connection. Everything you've added still works.")
+                PaperButton("Try again") { model.look() }
+            }
+            is Found.Results ->
+                if (f.list.isEmpty()) Text("No match. Check the spelling or try the original title.", Modifier.padding(20.dp))
+                else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
+                    items(f.list, key = { "${it.kind}${it.sourceId}" }) { Result(model, it) { keyboard?.hide() } }
+                }
+        }
+    }
+}
+
+@Composable
+private fun Result(model: TicketModel, r: SearchResult, onUse: () -> Unit) {
+    val known = model.itemOf(r)
+    Row(
+        Modifier.fillMaxWidth().clickable { onUse(); model.open(r) }.padding(horizontal = 20.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Poster(r.poster, r.name, Modifier.size(56.dp, 84.dp).clip(RoundedCornerShape(5.dp)), width = 185, showName = false)
+        Column(Modifier.weight(1f)) {
+            Text(r.name, style = Type.row, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            val kind = if (r.kind == Kind.MOVIE) "Movie" else if (r.isAnime) "Anime" else "Show"
+            Text(if (r.year == null) kind else "$kind from ${r.year}", Modifier.alpha(.78f))
+        }
+        when {
+            model.busyResult == r -> CircularProgressIndicator(Modifier.padding(horizontal = 26.dp).size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
+            known?.shelf != null -> Text(when (known.shelf) {
+                Shelf.WATCHLIST -> "On list"
+                Shelf.WATCHING -> "Watching"
+                Shelf.FINISHED -> "Finished"
+                Shelf.DROPPED -> "Dropped"
+            }, Modifier.alpha(.78f))
+            else -> PaperButton("Add", "Add ${r.name}") { onUse(); model.add(r) }
+        }
+    }
+}
+
+@Composable
+fun PaperButton(text: String, spoken: String = text, onClick: () -> Unit) = Box(
+    Modifier.clip(RoundedCornerShape(12.dp)).background(Neutral.paper).clickable(role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = spoken }.defaultMinSize(76.dp, 48.dp).padding(horizontal = 18.dp),
+    contentAlignment = Alignment.Center,
+) { Text(text, color = Neutral.screen, style = Type.strong.copy(fontWeight = FontWeight.W700)) }
