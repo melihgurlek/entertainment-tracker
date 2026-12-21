@@ -3,15 +3,15 @@
 <nav></nav><iframe title="Mockup"></iframe>
 <script>
 // Shows every mockup with the same real posters. The mockup files themselves are not changed.
-const V={combined:"Combined",index:"Claude (A, B, C)",chatgpt:"ChatGPT",deepseek:"DeepSeek","gemini-code":"Gemini",grok:"Grok",lovable:"Lovable"};
+const V={"one-ticket":"One ticket",combined:"Combined",index:"Claude (A, B, C)",chatgpt:"ChatGPT",deepseek:"DeepSeek","gemini-code":"Gemini",grok:"Grok",lovable:"Lovable"};
 const P=[["frieren",209867],["one piece",37854],["leyla",40417],["severance",95396],["dune",438631],["spirited",129],["your name",372058],["the thing",1091],["uykusu",265169],["the office",2316],["bleach",30984],["ezel",32519]];
 const f=document.querySelector("iframe"),n=document.querySelector("nav");
 const low=s=>s.replace(/İ/g,"i").toLowerCase().replace(/\s+/g," ");
 function fill(d){for(const e of d.querySelectorAll("body *")){if(e.dataset.p||e.closest("[data-p]"))continue;const w=e.offsetWidth,h=e.offsetHeight;if(w<38||w>200||h/w<1.2||h/w>1.75)continue;
 const t=low(e.textContent+" "+(e.getAttribute("aria-label")||""));if(t.length>70||e.querySelector("button"))continue;const m=P.find(p=>t.includes(p[0]));if(!m)continue;
 e.dataset.p=1;e.style.cssText+=`;background:url(/img/${m[1]}.jpg) center/cover!important;color:transparent!important`;for(const c of e.querySelectorAll("*"))c.style.visibility="hidden"}}
-f.onload=()=>{const d=f.contentDocument;if(/index|combined/.test(f.src))return;fill(d);new f.contentWindow.MutationObserver(()=>fill(d)).observe(d.body,{childList:true,subtree:true})};
+f.onload=()=>{const d=f.contentDocument;if(/index|combined|one-ticket/.test(f.src))return;fill(d);new f.contentWindow.MutationObserver(()=>fill(d)).observe(d.body,{childList:true,subtree:true})};
 const go=k=>{f.src=k+".html";location.hash=k;[...n.children].forEach(b=>b.className=b.dataset.k==k?"on":"")};
 for(const k in V){const b=document.createElement("button");b.textContent=V[k];b.dataset.k=k;b.onclick=()=>go(k);n.append(b)}
-go(V[location.hash.slice(1)]?location.hash.slice(1):"combined");
+go(V[location.hash.slice(1)]?location.hash.slice(1):"one-ticket");
 </script></html>

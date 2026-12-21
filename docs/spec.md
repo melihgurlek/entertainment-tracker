@@ -6,14 +6,15 @@
 
 Two tabs, plus search and a title page.
 
-1. **Continue:** shows in progress, most recently watched first. Poster, next episode, one-tap
-   "watched" with undo. The app opens here, or on Library when nothing is in progress.
-2. **Library:** poster grid with Watchlist / Finished / Dropped, and one filter: all, movies, shows,
-   anime.
-3. **Search:** one box for everything. Add to watchlist, start watching, or mark watched from the
-   result.
-4. **Title page:** poster, short facts, seasons and episodes, "watched up to here", optional rating
-   and private note.
+1. **Continue:** one show at a time, most recently watched first. The poster is a ticket: tap the stub
+   to tear it off and mark the episode, with undo. Swipe, or tap a small poster, to switch show. The app
+   opens here, or on Library when nothing is in progress.
+2. **Library:** poster grid with Watching / Watchlist / Finished / Dropped, and one filter: all, movies,
+   shows, anime. Watching shows the next episode under each poster, or "Caught up".
+3. **Search:** one box for everything. A result has one button, Add. Open it to mark episodes or a
+   movie watched.
+4. **Title page:** poster, short facts, the same stub, seasons and episodes, "watched up to here",
+   optional rating. A menu holds private note, move to Watchlist, drop and remove.
 
 Settings holds only export, import and the TMDB credit.
 
@@ -22,6 +23,11 @@ Settings holds only export, import and the TMDB credit.
 - Marking an episode watched starts the show automatically.
 - Every aired episode watched and the show has ended: Finished. Still running: it leaves Continue and
   returns when a new episode airs.
+- Tapping a later episode marks everything up to it. Tapping a watched one asks: unmark only this one,
+  or go back to it. Nothing unmarks several episodes without asking.
+- The next episode is the one after the furthest watched, so a single unmarked old episode doesn't pull
+  the show back.
+- Taps are ignored while a stub is falling, so a double tap can't mark two episodes.
 - Specials (season 0) are visible but don't count toward progress.
 - Unaired episodes can't be marked watched.
 - Rating is never forced and never interrupts.
