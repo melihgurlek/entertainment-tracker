@@ -13,7 +13,10 @@
 - [x] Compare with mockups from five other AIs, all with real posters (`docs/mockups/compare.html`)
 - [x] Melih: narrowed it to A Poster, B Ticket and Lovable
 - [x] Combine the three into one working prototype (`docs/mockups/combined.html`)
-- [ ] Melih: approve the combined design, or say what to change
+- [x] Melih: rejected the combined design
+- [x] One Ticket: a single idea, the poster is the ticket (`docs/mockups/one-ticket.html`)
+- [x] Three design critics, and fixes for what they found
+- [ ] Melih: approve One Ticket, or say what to change
 - [x] Mock the remaining screens: search, settings, add flow
 - [ ] Record it in `docs/design.md`
 
@@ -67,3 +70,16 @@
   ranges for long shows.
 - Decided: the last-watched show gets the large ticket. The order changes only when you come back to
   Continue, so tickets don't move under your thumb. Search matches Turkish letters loosely ("gıbı" finds Gibi).
+
+### 2026-12-22
+- Melih rejected the combined prototype: an amalgamation, not a design. Cause: features from three designs
+  were merged with no single idea leading. Lesson: pick one idea and cut the rest.
+- Done: One Ticket. The poster is the ticket on every screen that marks something, and colour comes from
+  the poster itself.
+- Critics: a blind judge ranked it first of five (then Ticket, Poster, Combined, Lovable). The visual critic
+  gave the first version 6/10. The usability critic found marks being erased silently, double taps marking
+  two episodes, and no way to drop a show. All of these are fixed and tested in the prototype.
+- Changed in the spec: Library has a Watching tab, because caught-up shows had no home. Search results have
+  one button.
+- Open: switching between many shows takes two taps. Fine for 2 to 5 shows, weaker for 8 or more.
+- Not mocked yet: specials, missing posters, no connection.
