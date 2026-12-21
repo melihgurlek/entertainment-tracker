@@ -26,7 +26,9 @@
 - [x] Next-episode and state rules with tests
 - [x] Room database and TMDB client
 - [x] Search, add, Continue, mark watched, undo
-- [ ] Verify agent, run once end to end
+- [x] Write the verify agent (`.claude/agents/verify.md`)
+- [ ] Run it once end to end; it's a draft until then
+- [ ] Install the latest build on the phone (the season list fix isn't on it yet)
 - [x] Melih: accept the USB debugging prompt
 - [ ] Melih: use the app for a few days, and settle the name (it's called "Ticket" for now)
 
@@ -101,3 +103,6 @@
 - Changed from the plan: no navigation library; five screens fit in a small list the app keeps itself.
 - Found and fixed: the season list opened at the top, far from the current season of a long show.
 - Missing: export and import. Until then the data is only on the phone, plus Android's own backup if it's on.
+- Checked on the emulator: search, start partway, tear, double tap, undo, One Piece's season list. 17 automated
+  tests pass. Not checked yet: restart in airplane mode, movies, Library, Turkish shows, remove, and the season
+  list fix.
