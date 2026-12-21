@@ -11,8 +11,10 @@
 - [x] Write the v1 spec
 - [x] Three visual directions: Continue, Library, Title page
 - [x] Compare with mockups from five other AIs, all with real posters (`docs/mockups/compare.html`)
-- [ ] Melih: pick a direction
-- [ ] Mock the remaining screens in the picked direction: search, settings, add flow
+- [x] Melih: narrowed it to A Poster, B Ticket and Lovable
+- [x] Combine the three into one working prototype (`docs/mockups/combined.html`)
+- [ ] Melih: approve the combined design, or say what to change
+- [x] Mock the remaining screens: search, settings, add flow
 - [ ] Record it in `docs/design.md`
 
 **Phase 2, core loop on the phone**
@@ -60,3 +62,8 @@
   rows with a check button. Recommended: B Ticket with C's number grid. Worth taking from the others:
   jumping by episode range (Gemini), "28 / 38" progress (four of the five). To avoid: three buttons on every
   search result, which all of them drew in some form.
+- Done: combined prototype with every screen, light and dark. From A: artwork, and colour per title. From B:
+  tear-off stubs. From Lovable: calm light background and compact rows. Plus C's number grid and season
+  ranges for long shows.
+- Decided: the last-watched show gets the large ticket. The order changes only when you come back to
+  Continue, so tickets don't move under your thumb. Search matches Turkish letters loosely ("gıbı" finds Gibi).
