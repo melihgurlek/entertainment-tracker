@@ -2,12 +2,12 @@
 
 ## Todo
 
-**Now: phase 0, check the data source**
-- [ ] Melih: put a TMDB key in `local.properties`
-- [ ] Check 21 titles on TMDB: seasons, episode numbering, dates, posters
-- [ ] Decide: TMDB only, or revisit the source for anime
+**Phase 0, check the data source (done)**
+- [x] Melih: put a TMDB key in `local.properties`
+- [x] Check 21 titles on TMDB: seasons, episode numbering, dates, posters
+- [x] Decide: TMDB only, or revisit the source for anime
 
-**Phase 1, design**
+**Now: phase 1, design**
 - [x] Write the v1 spec
 - [ ] Three visual directions: Continue, Library, Title page
 - [ ] Melih: pick one
@@ -45,3 +45,8 @@
   non-commercial use. Its limit is around 40 requests per second.
 - Decided: the app opens on Continue, or on Library when nothing is in progress. No import in v1.
 - Done: private GitHub repo, v1 spec. The TMDB check is written and waiting for the key.
+- Done: phase 0. Checked 21 titles on TMDB. Every one came back as the first or second result, anime as
+  one entry per show, with a poster and a date on every regular episode. Decided: TMDB only.
+- Found, and now rules in the spec: One Piece and Naruto Shippuden number episodes straight through
+  the seasons; Jujutsu Kaisen and Frieren put everything in one season; Turkish shows come back with
+  English names ("As If" for Gibi); announced seasons can be empty; some specials have no date.
