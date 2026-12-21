@@ -28,7 +28,11 @@ Settings holds only export, import and the TMDB credit.
 - The next episode is the one after the furthest watched, so a single unmarked old episode doesn't pull
   the show back.
 - Taps are ignored while a stub is falling, so a double tap can't mark two episodes.
-- Specials (season 0) are visible but don't count toward progress.
+- Specials (season 0) are the last entry in the season picker and don't count toward progress. Tapping one
+  marks only that one, never the ones before it.
+- Removing a title that has watched episodes asks first and says how many would be lost.
+- Undo reverts only what that action changed, never a rating or note added since. If the show had left
+  Continue, Undo brings it back into view.
 - Unaired episodes can't be marked watched.
 - Rating is never forced and never interrupts.
 - Everything already added works offline.

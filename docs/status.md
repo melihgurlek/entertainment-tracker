@@ -16,6 +16,7 @@
 - [x] Melih: rejected the combined design
 - [x] One Ticket: a single idea, the poster is the ticket (`docs/mockups/one-ticket.html`)
 - [x] Three design critics, and fixes for what they found
+- [x] Second round with three new critics, and fixes
 - [ ] Melih: approve One Ticket, or say what to change
 - [x] Mock the remaining screens: search, settings, add flow
 - [ ] Record it in `docs/design.md`
@@ -82,4 +83,9 @@
 - Changed in the spec: Library has a Watching tab, because caught-up shows had no home. Search results have
   one button.
 - Open: switching between many shows takes two taps. Fine for 2 to 5 shows, weaker for 8 or more.
-- Not mocked yet: specials, missing posters, no connection.
+- Not mocked yet: missing posters, no connection.
+- Second round: new critics, told not to invent problems. Head of design: build it as it is. Visual: 8/10.
+  Daily use: ready to build after closing one hole. Fixed: Remove wiped the whole history in one tap, long
+  episode labels wrapped on small phones, a misplaced arrow, specials had no design, Undo could lose a rating.
+- Not changed: on short phones the Undo bar covers part of the small posters. The suggested alternative puts
+  it over the bottom navigation, which the first round found worse (Undo next to Search).
