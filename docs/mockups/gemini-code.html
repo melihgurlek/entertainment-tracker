@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logline — Personal Media Tracker (Android Mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #DCD7CE;
+    --paper: #F2EFE9;
+    --paper-alt: #E9E4DC;
+    --paper-white: #FAF8F5;
+    --ink: #18181B;
+    --ink-muted: #57534E;
+    --ink-soft: #78716C;
+    --rule: #C6C0B4;
+    --rule-strong: #18181B;
+    --accent: #C93B2B;
+    --accent-dark: #A62B1D;
+    --accent-soft: #F9E5E2;
+    --done-bg: #1F4E3D;
+    --done-fg: #F2EFE9;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    padding: 28px 24px 64px;
+    min-height: 100vh;
+  }
+
+  /* Showcase Header */
+  .showcase-header {
+    max-width: 2120px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .showcase-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .showcase-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3px 8px;
+  }
+
+  .showcase-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Side-by-side phones strip */
+  .phones-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 32px;
+    overflow-x: auto;
+    padding-bottom: 24px;
+    align-items: flex-start;
+    max-width: 2120px;
+    margin: 0 auto;
+  }
+
+  .phones-grid::-webkit-scrollbar { height: 10px; }
+  .phones-grid::-webkit-scrollbar-track { background: #CFC9BE; }
+  .phones-grid::-webkit-scrollbar-thumb { background: #8C857A; }
+
+  .screen-column {
+    flex: 0 0 390px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .screen-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+
+  .screen-caption span.num {
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 6px;
+    margin-right: 6px;
+  }
+
+  .screen-caption span.hint {
+    font-weight: 400;
+    color: var(--ink-muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* Phone Frame: exact 390 x 844 */
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 34px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 18px 36px rgba(24, 24, 27, 0.16);
+  }
+
+  /* Android Status Bar */
+  .status-bar {
+    height: 36px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--paper);
+    flex-shrink: 0;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  /* App Top Bar */
+  .app-bar {
+    height: 60px;
+    padding: 0 16px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--paper);
+    flex-shrink: 0;
+  }
+
+  .app-brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .app-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .icon-btn {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover { background: var(--paper-alt); }
+  .icon-btn:active { background: var(--rule); }
+
+  /* Scrollable content */
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    padding-bottom: 20px;
+  }
+
+  .screen-body::-webkit-scrollbar { width: 4px; }
+  .screen-body::-webkit-scrollbar-thumb { background: var(--rule); }
+
+  /* Bottom Navigation (2 tabs + search icon in app bar) */
+  .bottom-nav {
+    height: 68px;
+    border-top: 1.5px solid var(--ink);
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex-shrink: 0;
+    padding-bottom: 6px;
+  }
+
+  .nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    letter-spacing: -0.01em;
+  }
+
+  .nav-tab.active {
+    color: var(--ink);
+  }
+
+  .nav-tab.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 28px;
+    right: 28px;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .gesture-pill {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 108px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--ink);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  /* 2:3 Poster Blocks */
+  .poster {
+    aspect-ratio: 2 / 3;
+    border: 1.5px solid var(--ink);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    text-align: left;
+  }
+
+  .poster-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.82;
+  }
+
+  .poster-title {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    word-break: break-word;
+  }
+
+  .poster-lg .poster-title { font-size: 17px; line-height: 1.15; }
+  .poster-lg .poster-tag { font-size: 10px; }
+
+  /* Poster palettes (editorial archival inks, no neon/purple) */
+  .p-frieren { background: #2D4739; color: #F2EFE9; }
+  .p-onepiece { background: #B8422B; color: #FAF8F5; }
+  .p-leyla { background: #29384F; color: #F2EFE9; }
+  .p-severance { background: #1E2528; color: #E8E2D5; }
+  .p-dune { background: #B68449; color: #18181B; }
+  .p-spirited { background: #7D3A3A; color: #F2EFE9; }
+  .p-yourname { background: #364B63; color: #F2EFE9; }
+  .p-thing { background: #262626; color: #E4DFD3; }
+  .p-kisuykusu { background: #5B554D; color: #F2EFE9; }
+  .p-office { background: #4F6358; color: #F2EFE9; }
+  .p-bleach { background: #2C2A29; color: #F2EFE9; }
+  .p-ezel { background: #3F2D27; color: #F2EFE9; }
+  .p-neutral { background: #D9D3C7; color: #18181B; }
+
+  /* =========================
+     SCREEN 1: CONTINUE
+     ========================= */
+  .continue-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .continue-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 56px;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+    background: var(--paper);
+    transition: background 0.18s ease, transform 0.22s ease;
+    position: relative;
+  }
+
+  .continue-row.punched {
+    background: var(--accent-soft);
+  }
+
+  .continue-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .show-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .next-ep-line {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .next-ep-name {
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 3px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .progress-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* Tactile One-Tap Check Button (48x48+) */
+  .punch-btn {
+    width: 52px;
+    height: 52px;
+    border: 2px solid var(--ink);
+    background: var(--paper-white);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    gap: 1px;
+  }
+
+  .punch-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .punch-btn:active {
+    transform: scale(0.92);
+  }
+
+  .punch-btn.is-stamped {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    animation: stampPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+
+  @keyframes stampPop {
+    0% { transform: scale(0.84); }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  /* Undo Snackbar */
+  .undo-bar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 78px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 8px 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1.5px solid var(--ink);
+    font-size: 13px;
+    z-index: 20;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.2s ease;
+  }
+
+  .undo-bar.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .undo-bar strong {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #FCA5A5;
+  }
+
+  .undo-action {
+    min-width: 68px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid #52525B;
+    color: #FDE047;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .undo-action:hover { background: #27272A; }
+
+  .section-divider {
+    padding: 10px 16px;
+    background: var(--paper-alt);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .toggle-10-btn {
+    background: transparent;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* =========================
+     SCREEN 2: LIBRARY
+     ========================= */
+  .shelf-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .shelf-tab {
+    height: 48px;
+    border: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .shelf-tab.active {
+    color: var(--ink);
+    background: var(--paper-white);
+  }
+
+  .shelf-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--ink);
+  }
+
+  .filter-strip {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    overflow-x: auto;
+  }
+
+  .filter-chip {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .filter-chip.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .grid-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .grid-item .poster {
+    width: 100%;
+  }
+
+  .grid-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* =========================
+     SCREEN 3: TITLE PAGE
+     ========================= */
+  .title-hero {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 14px;
+    padding: 16px;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--paper-white);
+  }
+
+  .hero-details h1 {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+
+  .facts-line {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .status-pill-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .primary-btn {
+    min-height: 48px;
+    padding: 0 14px;
+    background: var(--accent);
+    color: #fff;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .secondary-btn {
+    min-height: 48px;
+    padding: 0 12px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Rating & private note */
+  .personal-box {
+    padding: 14px 16px;
+    border-bottom: 1.5px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rating-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rating-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .star-strip {
+    display: flex;
+    gap: 4px;
+  }
+
+  .star-btn {
+    width: 34px;
+    height: 36px;
+    border: 1.5px solid var(--rule);
+    background: var(--paper-white);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .star-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .note-input {
+    width: 100%;
+    min-height: 54px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--rule);
+    background: var(--paper-white);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink);
+    resize: none;
+  }
+
+  /* 1100+ Episode Range Jump Bar */
+  .range-header {
+    padding: 12px 16px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .range-header h2 {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .range-pills {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 12px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .range-pill {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .range-pill.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ep-row {
+    display: grid;
+    grid-template-columns: 54px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--rule);
+    min-height: 56px;
+  }
+
+  .ep-row.watched {
+    background: var(--paper-alt);
+    color: var(--ink-muted);
+  }
+
+  .ep-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .ep-title {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .upto-btn {
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--rule);
+    background: var(--paper-white);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .upto-btn.checked {
+    background: var(--done-bg);
+    color: var(--done-fg);
+    border-color: var(--done-bg);
+  }
+
+  .upto-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* =========================
+     SCREEN 4: SEARCH
+     ========================= */
+  .search-bar-wrap {
+    padding: 12px 16px;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--paper-white);
+  }
+
+  .search-input-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 0 12px;
+    height: 48px;
+  }
+
+  .search-input-box input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .result-row {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .mini-action {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-white);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .mini-action.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .mini-action.saved {
+    background: var(--done-bg);
+    color: #fff;
+    border-color: var(--done-bg);
+  }
+
+  /* =========================
+     SCREEN 5: EMPTY CONTINUE
+     ========================= */
+  .empty-state {
+    padding: 64px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    height: 100%;
+  }
+
+  .ticket-stub {
+    width: 100%;
+    border: 2px dashed var(--rule-strong);
+    padding: 24px 20px;
+    background: var(--paper-white);
+  }
+
+  .empty-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .empty-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .empty-copy {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    margin-bottom: 20px;
+  }
+
+  .empty-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .empty-btn {
+    min-height: 48px;
+    width: 100%;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .empty-btn.fill {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .empty-btn.outline {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* Helper SVG sizes */
+  svg { display: block; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header class="showcase-header">
+  <div class="showcase-title">
+    <span>LOGLINE</span>
+    <span class="showcase-badge">Local-First Android</span>
+    <span class="showcase-badge" style="background: var(--accent);">Interactive Mockup</span>
+  </div>
+  <div class="showcase-meta">5 screens · 390×844 · Tap the episode punch buttons on Screen 1 to test check-off + undo</div>
+</header>
+
+<main class="phones-grid">
+
+  <!-- ==================== SCREEN 1: CONTINUE ==================== -->
+  <section class="screen-column">
+    <div class="screen-caption">
+      <div><span class="num">01</span>Continue</div>
+      <span class="hint">Interactive one-tap + undo</span>
+    </div>
+    <div class="phone" id="phone-continue">
+      <div class="status-bar">
+        <span>21:44</span>
+        <div class="status-icons"><span>5G</span><span>▪▪▪</span><span>88%</span></div>
+      </div>
+      <div class="app-bar">
+        <div class="app-brand">
+          Continue
+          <span class="app-count" id="continue-count">4 active</span>
+        </div>
+        <button class="icon-btn" aria-label="Search" title="Search">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        </button>
+      </div>
+
+      <div class="screen-body" id="continue-scroll">
+        <div class="section-divider">
+          <span>Most recent first</span>
+          <button class="toggle-10-btn" id="toggle-ten-btn" type="button">Preview 10 shows</button>
+        </div>
+        <div class="continue-list" id="continue-list"></div>
+      </div>
+
+      <!-- Undo Bar -->
+      <div class="undo-bar" id="undo-bar" role="status" aria-live="polite">
+        <div id="undo-text">Marked watched</div>
+        <button class="undo-action" id="undo-btn" type="button">Undo</button>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-tab active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Continue</span>
+        </button>
+        <button class="nav-tab" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6" height="16"/><rect x="14" y="4" width="6" height="16"/></svg>
+          <span>Library</span>
+        </button>
+      </nav>
+      <div class="gesture-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: LIBRARY ==================== -->
+  <section class="screen-column">
+    <div class="screen-caption">
+      <div><span class="num">02</span>Library</div>
+      <span class="hint">Shelves + 1 type filter</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>21:44</span>
+        <div class="status-icons"><span>5G</span><span>▪▪▪</span><span>88%</span></div>
+      </div>
+      <div class="app-bar">
+        <div class="app-brand">
+          Library
+          <span class="app-count" id="library-count">8 titles</span>
+        </div>
+        <button class="icon-btn" aria-label="Search">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        </button>
+      </div>
+
+      <div class="shelf-tabs" id="shelf-tabs">
+        <button class="shelf-tab active" data-shelf="watchlist" type="button">Watchlist</button>
+        <button class="shelf-tab" data-shelf="finished" type="button">Finished</button>
+        <button class="shelf-tab" data-shelf="dropped" type="button">Dropped</button>
+      </div>
+
+      <div class="filter-strip" id="type-filters">
+        <button class="filter-chip active" data-type="all" type="button">All</button>
+        <button class="filter-chip" data-type="movie" type="button">Movies</button>
+        <button class="filter-chip" data-type="show" type="button">Shows</button>
+        <button class="filter-chip" data-type="anime" type="button">Anime</button>
+      </div>
+
+      <div class="screen-body">
+        <div class="poster-grid" id="library-grid"></div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-tab" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Continue</span>
+        </button>
+        <button class="nav-tab active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6" height="16"/><rect x="14" y="4" width="6" height="16"/></svg>
+          <span>Library</span>
+        </button>
+      </nav>
+      <div class="gesture-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: TITLE PAGE (1,100+ EPISODES) ==================== -->
+  <section class="screen-column">
+    <div class="screen-caption">
+      <div><span class="num">03</span>Title Page</div>
+      <span class="hint">1,156+ eps range jump</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>21:44</span>
+        <div class="status-icons"><span>5G</span><span>▪▪▪</span><span>88%</span></div>
+      </div>
+      <div class="app-bar">
+        <button class="icon-btn" aria-label="Back" style="margin-left:-12px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="app-count" style="font-weight:700; color:var(--ink);">ANIME · ONGOING</div>
+        <button class="icon-btn" aria-label="More" style="opacity:0; pointer-events:none;"></button>
+      </div>
+
+      <div class="screen-body">
+        <div class="title-hero">
+          <div class="poster poster-lg p-onepiece">
+            <span class="poster-tag">Anime · 1999</span>
+            <span class="poster-title">One Piece</span>
+          </div>
+          <div class="hero-details">
+            <h1>One Piece</h1>
+            <div class="facts-line">
+              1,156+ episodes · TV<br>
+              Status: <strong>Watching</strong><br>
+              Progress: <strong>1155 / 1156</strong>
+            </div>
+            <div class="status-pill-row">
+              <button class="primary-btn" type="button" id="title-mark-next">Mark 1156</button>
+              <button class="secondary-btn" type="button">Edit</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="personal-box">
+          <div class="rating-row">
+            <span class="rating-label">Your rating</span>
+            <div class="star-strip" id="rating-strip">
+              <button class="star-btn" data-val="7" type="button">7</button>
+              <button class="star-btn" data-val="8" type="button">8</button>
+              <button class="star-btn active" data-val="9" type="button">9</button>
+              <button class="star-btn" data-val="10" type="button">10</button>
+            </div>
+          </div>
+          <textarea class="note-input" placeholder="Private note (saved locally)...">Elbaph arc finally started. Save room for the reunion banquet episode.</textarea>
+        </div>
+
+        <div class="range-header">
+          <h2>Episodes</h2>
+          <span class="app-count">Jump by block</span>
+        </div>
+        <div class="range-pills" id="range-pills">
+          <button class="range-pill" type="button">1–200</button>
+          <button class="range-pill" type="button">201–500</button>
+          <button class="range-pill" type="button">501–800</button>
+          <button class="range-pill" type="button">801–1100</button>
+          <button class="range-pill active" type="button">1101–1158</button>
+        </div>
+
+        <div id="episode-list">
+          <div class="ep-row watched">
+            <div class="ep-num">1153</div>
+            <div class="ep-title">Toward the Fabled Island!</div>
+            <button class="upto-btn checked" type="button">Watched</button>
+          </div>
+          <div class="ep-row watched">
+            <div class="ep-num">1154</div>
+            <div class="ep-title">Crossing the Giant Sea</div>
+            <button class="upto-btn checked" type="button">Watched</button>
+          </div>
+          <div class="ep-row watched">
+            <div class="ep-num">1155</div>
+            <div class="ep-title">Warriors of the Sun</div>
+            <button class="upto-btn checked" type="button">Watched</button>
+          </div>
+          <div class="ep-row" id="ep-1156">
+            <div class="ep-num" style="color:var(--accent);">1156</div>
+            <div class="ep-title">The Long-sought Elbaph! The Big Reunion Banquet!</div>
+            <button class="upto-btn" type="button">Up to here</button>
+          </div>
+          <div class="ep-row">
+            <div class="ep-num">1157</div>
+            <div class="ep-title">Upcoming episode</div>
+            <button class="upto-btn" type="button">Up to here</button>
+          </div>
+          <div class="ep-row">
+            <div class="ep-num">1158</div>
+            <div class="ep-title">Upcoming episode</div>
+            <button class="upto-btn" type="button">Up to here</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-tab" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Continue</span>
+        </button>
+        <button class="nav-tab active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6" height="16"/><rect x="14" y="4" width="6" height="16"/></svg>
+          <span>Library</span>
+        </button>
+      </nav>
+      <div class="gesture-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: SEARCH ==================== -->
+  <section class="screen-column">
+    <div class="screen-caption">
+      <div><span class="num">04</span>Search</div>
+      <span class="hint">One box for everything</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>21:44</span>
+        <div class="status-icons"><span>5G</span><span>▪▪▪</span><span>88%</span></div>
+      </div>
+      <div class="app-bar">
+        <div class="app-brand">Search</div>
+        <span class="app-count">Local + Catalog</span>
+      </div>
+
+      <div class="search-bar-wrap">
+        <div class="search-input-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input id="search-input" type="text" value="" placeholder="Movies, shows, anime…" aria-label="Search titles">
+        </div>
+      </div>
+
+      <div class="screen-body" id="search-results">
+        <!-- populated by JS -->
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-tab" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Continue</span>
+        </button>
+        <button class="nav-tab active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6" height="16"/><rect x="14" y="4" width="6" height="16"/></svg>
+          <span>Library</span>
+        </button>
+      </nav>
+      <div class="gesture-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 5: EMPTY CONTINUE ==================== -->
+  <section class="screen-column">
+    <div class="screen-caption">
+      <div><span class="num">05</span>Continue (Empty)</div>
+      <span class="hint">Nothing in progress</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>21:44</span>
+        <div class="status-icons"><span>5G</span><span>▪▪▪</span><span>88%</span></div>
+      </div>
+      <div class="app-bar">
+        <div class="app-brand">
+          Continue
+          <span class="app-count">0 active</span>
+        </div>
+        <button class="icon-btn" aria-label="Search">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        </button>
+      </div>
+
+      <div class="screen-body">
+        <div class="empty-state">
+          <div class="ticket-stub">
+            <div class="empty-kicker">All caught up</div>
+            <div class="empty-title">Nothing on the docket tonight.</div>
+            <div class="empty-copy">
+              Your log stays on this device—no accounts, no feeds, no noise. Start a show from your watchlist or search for something new.
+            </div>
+            <div class="empty-actions">
+              <button class="empty-btn fill" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                Search titles
+              </button>
+              <button class="empty-btn outline" type="button">
+                Open Watchlist (4 saved)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-tab active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Continue</span>
+        </button>
+        <button class="nav-tab" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6" height="16"/><rect x="14" y="4" width="6" height="16"/></svg>
+          <span>Library</span>
+        </button>
+      </nav>
+      <div class="gesture-pill"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ---- Data ----
+  const primaryShows = [
+    {
+      id: "frieren",
+      title: "Frieren: Beyond Journey's End",
+      type: "Anime",
+      posterClass: "p-frieren",
+      season: null,
+      ep: 29,
+      total: 38,
+      epTitle: "Shall We Go, Then?"
+    },
+    {
+      id: "onepiece",
+      title: "One Piece",
+      type: "Anime",
+      posterClass: "p-onepiece",
+      season: null,
+      ep: 1156,
+      total: 1200,
+      epTitle: "The Long-sought Elbaph! The Big Reunion Banquet!"
+    },
+    {
+      id: "leyla",
+      title: "Leyla ile Mecnun",
+      type: "Show",
+      posterClass: "p-leyla",
+      season: 2,
+      ep: 11,
+      total: 104,
+      epTitle: "Hayat, Damarlarından Tutup Zorla İçine Çeker İnsanı"
+    },
+    {
+      id: "severance",
+      title: "Severance",
+      type: "Show",
+      posterClass: "p-severance",
+      season: 2,
+      ep: 4,
+      total: 10,
+      epTitle: "Woe's Hollow"
+    }
+  ];
+
+  const extraShows = [
+    { id: "office", title: "The Office", type: "Show", posterClass: "p-office", season: 4, ep: 8, total: 201, epTitle: "The Deposition" },
+    { id: "bleach", title: "Bleach", type: "Anime", posterClass: "p-bleach", season: null, ep: 312, total: 366, epTitle: "Inauguration! The Brand New 2nd Division Captain!" },
+    { id: "ezel", title: "Ezel", type: "Show", posterClass: "p-ezel", season: 1, ep: 19, total: 71, epTitle: "İhanet" },
+    { id: "gintama", title: "Gintama", type: "Anime", posterClass: "p-neutral", season: null, ep: 48, total: 367, epTitle: "Two People Are Better Than One" },
+    { id: "shogun", title: "Shōgun", type: "Show", posterClass: "p-thing", season: 1, ep: 6, total: 10, epTitle: "Ladies of the Willow World" },
+    { id: "bettercall", title: "Better Call Saul", type: "Show", posterClass: "p-dune", season: 5, ep: 3, total: 63, epTitle: "The Guy For This" }
+  ];
+
+  let showTen = false;
+  let lastAction = null;
+  let undoTimer = null;
+
+  function activeShows() {
+    return showTen ? [...primaryShows, ...extraShows] : primaryShows;
+  }
+
+  function epCode(s) {
+    return s.season ? `S${s.season} E${s.ep}` : `EP ${s.ep}`;
+  }
+
+  function renderContinue() {
+    const list = document.getElementById("continue-list");
+    const shows = activeShows();
+    document.getElementById("continue-count").textContent = `${shows.length} active`;
+    list.innerHTML = shows.map((s) => {
+      const pct = Math.min(100, Math.round(((s.ep - 1) / s.total) * 100));
+      const countText = s.total >= 1100 ? `${s.ep - 1}/${s.total}+` : `${s.ep - 1}/${s.total}`;
+      return `
+        <article class="continue-row" data-id="${s.id}">
+          <div class="poster ${s.posterClass}">
+            <span class="poster-tag">${s.type}</span>
+            <span class="poster-title">${s.title}</span>
+          </div>
+          <div class="continue-info">
+            <div class="show-title">${s.title}</div>
+            <div class="next-ep-line">
+              <span>${epCode(s)}</span>
+            </div>
+            <div class="next-ep-name">${s.epTitle}</div>
+            <div class="progress-meta">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <span class="progress-label">${countText}</span>
+            </div>
+          </div>
+          <button class="punch-btn" type="button" data-punch="${s.id}" aria-label="Mark ${s.title} ${epCode(s)} watched">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Done</span>
+          </button>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function showUndo(message) {
+    const bar = document.getElementById("undo-bar");
+    document.getElementById("undo-text").innerHTML = message;
+    bar.classList.add("visible");
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => bar.classList.remove("visible"), 4500);
+  }
+
+  document.getElementById("continue-list").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-punch]");
+    if (!btn) return;
+    const id = btn.dataset.punch;
+    const show = activeShows().find((x) => x.id === id);
+    if (!show) return;
+
+    const prevEp = show.ep;
+    const prevTitle = show.epTitle;
+    lastAction = { id, prevEp, prevTitle };
+
+    btn.classList.add("is-stamped");
+    const row = btn.closest(".continue-row");
+    row.classList.add("punched");
+
+    setTimeout(() => {
+      show.ep += 1;
+      show.epTitle = "Next episode queued";
+      renderContinue();
+      showUndo(`<strong>${epCode({ season: show.season, ep: prevEp })}</strong> ${show.title.split(":")[0]}`);
+    }, 220);
+  });
+
+  document.getElementById("undo-btn").addEventListener("click", () => {
+    if (!lastAction) return;
+    const show = activeShows().find((x) => x.id === lastAction.id);
+    if (show) {
+      show.ep = lastAction.prevEp;
+      show.epTitle = lastAction.prevTitle;
+      renderContinue();
+    }
+    document.getElementById("undo-bar").classList.remove("visible");
+    lastAction = null;
+  });
+
+  document.getElementById("toggle-ten-btn").addEventListener("click", (e) => {
+    showTen = !showTen;
+    e.target.textContent = showTen ? "Show 4 shows" : "Preview 10 shows";
+    renderContinue();
+  });
+
+  // ---- Screen 2: Library ----
+  const libraryItems = [
+    { title: "Dune", type: "movie", shelf: "watchlist", year: "2021", poster: "p-dune" },
+    { title: "Spirited Away", type: "movie", shelf: "finished", year: "2001", poster: "p-spirited" },
+    { title: "Your Name", type: "movie", shelf: "finished", year: "2016", poster: "p-yourname" },
+    { title: "The Thing", type: "movie", shelf: "watchlist", year: "1982", poster: "p-thing" },
+    { title: "Kış Uykusu", type: "movie", shelf: "watchlist", year: "2014", poster: "p-kisuykusu" },
+    { title: "The Office", type: "show", shelf: "finished", year: "2005", poster: "p-office" },
+    { title: "Bleach", type: "anime", shelf: "dropped", year: "2004", poster: "p-bleach" },
+    { title: "Ezel", type: "show", shelf: "watchlist", year: "2009", poster: "p-ezel" }
+  ];
+
+  let activeShelf = "watchlist";
+  let activeType = "all";
+
+  function renderLibrary() {
+    const grid = document.getElementById("library-grid");
+    const filtered = libraryItems.filter(
+      (item) => item.shelf === activeShelf && (activeType === "all" || item.type === activeType)
+    );
+    document.getElementById("library-count").textContent = `${filtered.length} shown`;
+    if (!filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; padding:32px 4px; color:var(--ink-muted); font-family:var(--font-mono); font-size:12px;">No titles match this shelf + filter.</div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map((item) => `
+      <div class="grid-item">
+        <div class="poster ${item.poster}">
+          <span class="poster-tag">${item.type}</span>
+          <span class="poster-title">${item.title}</span>
+        </div>
+        <div class="grid-meta">
+          <span>${item.year}</span>
+          <span style="text-transform:uppercase;">${item.type}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("shelf-tabs").addEventListener("click", (e) => {
+    const tab = e.target.closest(".shelf-tab");
+    if (!tab) return;
+    document.querySelectorAll(".shelf-tab").forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeShelf = tab.dataset.shelf;
+    renderLibrary();
+  });
+
+  document.getElementById("type-filters").addEventListener("click", (e) => {
+    const chip = e.target.closest(".filter-chip");
+    if (!chip) return;
+    document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    activeType = chip.dataset.type;
+    renderLibrary();
+  });
+
+  // ---- Screen 3: Title Page Rating + Mark 1156 ----
+  document.getElementById("rating-strip").addEventListener("click", (e) => {
+    const btn = e.target.closest(".star-btn");
+    if (!btn) return;
+    document.querySelectorAll(".star-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+  });
+
+  document.getElementById("title-mark-next").addEventListener("click", (e) => {
+    const row = document.getElementById("ep-1156");
+    row.classList.add("watched");
+    const b = row.querySelector(".upto-btn");
+    b.classList.add("checked");
+    b.textContent = "Watched";
+    e.target.textContent = "Marked 1156";
+    e.target.style.background = "var(--done-bg)";
+  });
+
+  // ---- Screen 4: Search ----
+  const catalog = [
+    { title: "Kış Uykusu", meta: "Movie · 2014 · 3h 16m", poster: "p-kisuykusu" },
+    { title: "Leyla ile Mecnun", meta: "Show · 2011 · 3 seasons", poster: "p-leyla" },
+    { title: "Dune", meta: "Movie · 2021 · 2h 35m", poster: "p-dune" },
+    { title: "Frieren: Beyond Journey's End", meta: "Anime · 2023 · 38 eps", poster: "p-frieren" },
+    { title: "Ezel", meta: "Show · 2009 · 71 eps", poster: "p-ezel" }
+  ];
+
+  function renderSearch(q = "") {
+    const wrap = document.getElementById("search-results");
+    const needle = q.trim().toLowerCase();
+    const list = catalog.filter((c) => !needle || c.title.toLowerCase().includes(needle));
+    wrap.innerHTML = list.map((c) => `
+      <div class="result-row">
+        <div class="poster ${c.poster}">
+          <span class="poster-tag">${c.meta.split(" · ")[0]}</span>
+          <span class="poster-title" style="font-size:9px;">${c.title}</span>
+        </div>
+        <div>
+          <div class="show-title" style="font-size:15px;">${c.title}</div>
+          <div class="facts-line" style="margin-bottom:0;">${c.meta}</div>
+          <div class="result-actions">
+            <button class="mini-action primary" type="button">Start</button>
+            <button class="mini-action" type="button">+ Watchlist</button>
+            <button class="mini-action" type="button">Watched</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("search-input").addEventListener("input", (e) => renderSearch(e.target.value));
+  document.getElementById("search-results").addEventListener("click", (e) => {
+    const btn = e.target.closest(".mini-action");
+    if (!btn) return;
+    btn.classList.add("saved");
+    if (btn.textContent.includes("Start")) btn.textContent = "Watching";
+    else if (btn.textContent.includes("Watchlist")) btn.textContent = "Saved";
+    else btn.textContent = "Done ✓";
+  });
+
+  // Init all screens
+  renderContinue();
+  renderLibrary();
+  renderSearch();
+</script>
+</body>
+</html>

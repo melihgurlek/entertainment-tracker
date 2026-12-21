@@ -10,7 +10,8 @@
 **Now: phase 1, design**
 - [x] Write the v1 spec
 - [x] Three visual directions: Continue, Library, Title page
-- [ ] Melih: pick one (`docs/mockups/index.html`)
+- [x] Compare with mockups from five other AIs, all with real posters (`docs/mockups/compare.html`)
+- [ ] Melih: pick a direction
 - [ ] Mock the remaining screens in the picked direction: search, settings, add flow
 - [ ] Record it in `docs/design.md`
 
@@ -55,3 +56,7 @@
   time), B Ticket (tear off the stub), C Counter (the number is the button). Posters are gitignored.
 - Decided: no app code until a direction is picked and the remaining screens are mocked.
 - Found: TMDB gives Gibi's episode names in English by default, so Turkish shows need Turkish metadata.
+- Done: compared mockups from ChatGPT, DeepSeek, Gemini, Grok and Lovable. All five use the same list of
+  rows with a check button. Recommended: B Ticket with C's number grid. Worth taking from the others:
+  jumping by episode range (Gemini), "28 / 38" progress (four of the five). To avoid: three buttons on every
+  search result, which all of them drew in some form.

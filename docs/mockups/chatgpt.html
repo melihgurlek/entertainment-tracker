@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STILL — Personal Watch Tracker</title>
+<style>
+:root{
+  --paper:#f4f3ef;--surface:#fffefa;--ink:#202d3a;--muted:#75808a;
+  --line:#e5e3dc;--accent:#d85c43;--accent-soft:#f7e7e1;
+  --blue:#344b60;--green:#527463;--shadow:0 18px 55px rgba(27,38,48,.12);
+}
+*{box-sizing:border-box}
+html{background:#e9e8e3}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#e9e8e3}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.topline{padding:22px 30px 18px;display:flex;align-items:center;justify-content:space-between;color:#53606a}
+.brand{font-size:13px;letter-spacing:.24em;font-weight:850}
+.topline small{font-size:12px;letter-spacing:.06em}
+.stage{display:flex;gap:28px;padding:0 30px 36px;overflow-x:auto;align-items:flex-start}
+.device-wrap{flex:0 0 390px}
+.device-label{font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:800;color:#68727a;margin:0 0 10px 3px}
+.phone{width:390px;height:844px;background:var(--paper);border:1px solid #d9d8d1;border-radius:28px;overflow:hidden;position:relative;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.status{height:38px;flex:0 0 38px;padding:12px 23px 0;display:flex;justify-content:space-between;font-size:12px;font-weight:750;color:#263441}
+.status .right{letter-spacing:2px}
+.apphead{padding:11px 23px 17px;display:flex;align-items:center;justify-content:space-between}
+.wordmark{font-size:19px;letter-spacing:.18em;font-weight:900}
+.headmeta{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.content{padding:0 23px 86px;overflow:auto;flex:1;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+h1{font-size:31px;line-height:1.08;letter-spacing:-.045em;margin:4px 0 7px;font-weight:790}
+.sub{font-size:13px;color:var(--muted);margin:0 0 22px}
+.sectionline{display:flex;align-items:center;justify-content:space-between;margin:23px 0 12px}
+.sectionline h2{font-size:12px;letter-spacing:.13em;text-transform:uppercase;margin:0;font-weight:850}
+.sectionline span{font-size:11px;color:var(--muted)}
+.showrow{display:grid;grid-template-columns:68px 1fr;gap:14px;padding:13px 0;border-top:1px solid var(--line);min-height:121px}
+.poster{aspect-ratio:2/3;background:#d9d9d3;color:#56616a;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.01em;position:relative;overflow:hidden}
+.poster:after{content:"";position:absolute;inset:0;border:1px solid rgba(32,45,58,.08);pointer-events:none}
+.poster.large{width:126px;flex:0 0 126px}
+.poster.frieren{background:#dce3dc;color:#435c52}
+.poster.onepiece{background:#e5d9c7;color:#72513d}
+.poster.leyla{background:#d9dce2;color:#455469}
+.poster.severance{background:#d8dfe2;color:#425766}
+.showinfo{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:1px 0 0}
+.showtitle{font-size:16px;font-weight:780;letter-spacing:-.025em;line-height:1.17;margin-bottom:5px}
+.episode{font-size:12px;line-height:1.35;color:#69747c}
+.episode strong{color:var(--ink);font-weight:650}
+.rowbottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.progress{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.watched{height:43px;min-width:112px;border:0;background:var(--accent);color:white;font-size:11px;font-weight:800;padding:0 13px;letter-spacing:.015em;transition:.15s}
+.watched:hover{background:#bd4934;transform:translateY(-1px)}
+.watched:active{transform:scale(.97)}
+.watched.done{background:var(--green)}
+.undo{display:none;margin-top:9px;padding:10px 12px;background:#e6eee8;color:#385d49;font-size:12px;justify-content:space-between;align-items:center}
+.undo.show{display:flex}
+.undo button{border:0;background:none;color:#315c46;text-decoration:underline;font-weight:800}
+.bottomnav{height:70px;position:absolute;bottom:0;left:0;right:0;background:rgba(255,254,250,.97);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:5px 15px 8px}
+.navitem{border:0;background:none;color:#899198;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;font-weight:750;min-width:74px;min-height:52px;justify-content:center}
+.navitem.active{color:var(--ink)}
+.navicon{font-size:19px;line-height:1}
+.searchnav{width:48px;height:48px;border-radius:50%;background:var(--ink);color:white;border:0;font-size:20px;display:grid;place-items:center}
+.screen-note{font-size:11px;color:var(--muted);margin-top:12px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:19px 0 14px}
+.tab{border:0;background:none;padding:0 0 11px;color:#8a9297;font-size:12px;font-weight:800;position:relative}
+.tab.active{color:var(--ink)}
+.tab.active:after{content:"";height:2px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent)}
+.filters{display:flex;gap:7px;margin:0 0 16px;flex-wrap:wrap}
+.chip{height:34px;padding:0 13px;border:1px solid #dcdad2;background:transparent;color:#6d777f;font-size:11px;font-weight:750}
+.chip.active{background:var(--ink);border-color:var(--ink);color:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:13px;row-gap:17px}
+.tile{min-width:0}
+.tile .poster{width:100%;margin-bottom:7px}
+.tiletitle{font-size:12px;font-weight:750;line-height:1.2}
+.tilemeta{font-size:10px;color:var(--muted);margin-top:3px}
+.searchbox{height:54px;border:1px solid #d9d7cf;background:var(--surface);display:flex;align-items:center;padding:0 15px;gap:10px;margin:19px 0 20px}
+.searchbox span{font-size:18px;color:#899198}
+.searchbox input{border:0;outline:0;background:transparent;width:100%;font-size:15px;color:var(--ink)}
+.result{display:grid;grid-template-columns:55px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.result .poster{width:55px}
+.resulttitle{font-size:14px;font-weight:780;line-height:1.2}
+.resultmeta{font-size:11px;color:var(--muted);margin:4px 0 8px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.mini{height:34px;padding:0 10px;border:1px solid #d8d6ce;background:transparent;font-size:10px;font-weight:800;color:var(--ink)}
+.mini.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.detailtop{display:flex;gap:18px;margin:9px 0 19px}
+.detailcopy{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.detailcopy h1{font-size:25px;margin:0 0 8px}
+.facts{font-size:11px;line-height:1.7;color:var(--muted)}
+.statuspill{display:inline-flex;align-self:flex-start;margin-top:10px;padding:6px 9px;background:#e8ece8;color:#45634f;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.detailaction{width:100%;height:49px;background:var(--accent);border:0;color:#fff;font-size:12px;font-weight:850;letter-spacing:.04em;margin:0 0 16px}
+.detailsection{border-top:1px solid var(--line);padding:15px 0}
+.detailsection h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 12px}
+.seasonhead{display:flex;justify-content:space-between;font-size:12px;font-weight:750;margin-bottom:8px}
+.epitem{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #eae8e2;font-size:11px;gap:8px}
+.epitem small{color:var(--muted);font-size:10px}
+.epcheck{width:35px;height:35px;border:1px solid #d8d6ce;background:transparent;color:var(--muted);font-size:15px}
+.epcheck.checked{background:#e3ece5;color:#41624d;border-color:#d1dfd4}
+textarea{width:100%;height:66px;border:1px solid var(--line);background:var(--surface);padding:10px;font-size:12px;resize:none;outline:none;color:var(--ink)}
+.rating{display:flex;gap:7px;color:#c17b43;font-size:20px}
+.empty{min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 14px}
+.empty-mark{width:78px;height:78px;border:1px solid #d9d7cf;display:grid;place-items:center;font-size:29px;color:var(--accent);margin-bottom:23px}
+.empty h2{font-size:25px;letter-spacing:-.04em;margin:0 0 9px}
+.empty p{font-size:13px;color:var(--muted);line-height:1.6;max-width:250px;margin:0 0 22px}
+.empty button{height:47px;padding:0 20px;border:0;background:var(--ink);color:white;font-size:11px;font-weight:800}
+.toast{position:absolute;bottom:78px;left:16px;right:16px;background:var(--ink);color:white;padding:13px 14px;display:none;align-items:center;justify-content:space-between;font-size:12px;box-shadow:0 5px 20px rgba(0,0,0,.18)}
+.toast.show{display:flex}
+.toast button{border:0;background:none;color:#ffb7a6;text-decoration:underline;font-size:12px;font-weight:850}
+@media(max-width:700px){.topline{padding:15px}.stage{padding:0 15px 25px;gap:18px}.device-wrap{flex-basis:390px}}
+</style>
+</head>
+<body>
+<header class="topline"><div class="brand">STILL / WATCH LOG</div><small>LOCAL PROTOTYPE &nbsp;·&nbsp; 5 SCREENS</small></header>
+<main class="stage">
+<section class="device-wrap">
+<div class="device-label">01 — Continue / In progress</div>
+<div class="phone" data-screen="continue">
+  <div class="status"><span>9:41</span><span class="right">●●● ▰</span></div>
+  <header class="apphead"><div class="wordmark">STILL<span style="color:var(--accent)">.</span></div><div class="headmeta">YOUR WATCH LOG</div></header>
+  <div class="content">
+    <h1>Pick up<br>where you left off.</h1><p class="sub">Four things in progress. One tap to keep going.</p>
+    <div id="continue-list"></div>
+  </div>
+  <nav class="bottomnav"><button class="navitem active"><span class="navicon">◷</span>Continue</button><button class="navitem" onclick="scrollToLibrary()"><span class="navicon">▤</span>Library</button><button class="searchnav" onclick="focusSearch()">⌕</button></nav>
+  <div class="toast" id="toast"><span id="toastmsg">Marked watched.</span><button onclick="undoLast()">UNDO</button></div>
+</div>
+</section>
+
+<section class="device-wrap">
+<div class="device-label">02 — Library</div>
+<div class="phone" data-screen="library">
+  <div class="status"><span>9:41</span><span class="right">●●● ▰</span></div>
+  <header class="apphead"><div class="wordmark">STILL<span style="color:var(--accent)">.</span></div><div class="headmeta">YOUR COLLECTION</div></header>
+  <div class="content">
+    <h1>Your library.</h1><p class="sub">Everything you mean to watch, have watched, or left behind.</p>
+    <div class="tabs"><button class="tab active" data-shelf="Watchlist">Watchlist</button><button class="tab" data-shelf="Finished">Finished</button><button class="tab" data-shelf="Dropped">Dropped</button></div>
+    <div class="filters"><button class="chip active" data-filter="All">All</button><button class="chip" data-filter="Movies">Movies</button><button class="chip" data-filter="Shows">Shows</button><button class="chip" data-filter="Anime">Anime</button></div>
+    <div class="grid" id="library-grid"></div>
+  </div>
+  <nav class="bottomnav"><button class="navitem" onclick="scrollToContinue()"><span class="navicon">◷</span>Continue</button><button class="navitem active"><span class="navicon">▤</span>Library</button><button class="searchnav" onclick="focusSearch()">⌕</button></nav>
+</div>
+</section>
+
+<section class="device-wrap">
+<div class="device-label">03 — Title detail</div>
+<div class="phone" data-screen="detail">
+  <div class="status"><span>9:41</span><span class="right">●●● ▰</span></div>
+  <header class="apphead"><button class="mini" onclick="scrollToContinue()">← BACK</button><div class="headmeta">TITLE DETAILS</div></header>
+  <div class="content">
+    <div class="detailtop">
+      <div class="poster large frieren">FRIEREN</div>
+      <div class="detailcopy"><h1>Frieren: Beyond Journey's End</h1><div class="facts">2023 · Anime<br>1 season · 38 episodes<br>Fantasy / Adventure</div><span class="statuspill">Currently watching</span></div>
+    </div>
+    <button class="detailaction" onclick="markWatched('frieren')">MARK EPISODE 29 WATCHED&nbsp; →</button>
+    <div class="detailsection">
+      <div class="seasonhead"><span>Season 1</span><small style="color:var(--muted)">38 EPISODES</small></div>
+      <div class="epitem"><span><strong>27.</strong> It Would Be Embarrassing When We Met Again</span><button class="epcheck checked">✓</button></div>
+      <div class="epitem"><span><strong>28.</strong> It Would Be Embarrassing When We Met Again</span><button class="epcheck checked">✓</button></div>
+      <div class="epitem" style="background:#f8eae5;padding-left:8px"><span><strong>29.</strong> Shall We Go, Then?<br><small>Next episode</small></span><button class="epcheck" onclick="markWatched('frieren')">○</button></div>
+      <div class="epitem"><span><strong>30.</strong> A Matter of Calculation</span><button class="epcheck">○</button></div>
+    </div>
+    <div class="detailsection"><h3>Your rating</h3><div class="rating">☆ ☆ ☆ ☆ ☆</div></div>
+    <div class="detailsection"><h3>Private note</h3><textarea placeholder="A thought worth keeping…"></textarea></div>
+  </div>
+  <nav class="bottomnav"><button class="navitem active" onclick="scrollToContinue()"><span class="navicon">◷</span>Continue</button><button class="navitem" onclick="scrollToLibrary()"><span class="navicon">▤</span>Library</button><button class="searchnav" onclick="focusSearch()">⌕</button></nav>
+</div>
+</section>
+
+<section class="device-wrap">
+<div class="device-label">04 — Search</div>
+<div class="phone" data-screen="search">
+  <div class="status"><span>9:41</span><span class="right">●●● ▰</span></div>
+  <header class="apphead"><div class="wordmark">STILL<span style="color:var(--accent)">.</span></div><div class="headmeta">FIND A TITLE</div></header>
+  <div class="content">
+    <h1>Find something.</h1><p class="sub">Movies, shows and anime. All in one place.</p>
+    <label class="searchbox"><span>⌕</span><input id="search-input" placeholder="Search any title…" oninput="renderSearch()"></label>
+    <div class="sectionline"><h2>Suggested titles</h2><span>LOCAL MOCK DATA</span></div>
+    <div id="search-results"></div>
+  </div>
+  <nav class="bottomnav"><button class="navitem" onclick="scrollToContinue()"><span class="navicon">◷</span>Continue</button><button class="navitem" onclick="scrollToLibrary()"><span class="navicon">▤</span>Library</button><button class="searchnav" style="background:var(--accent)">⌕</button></nav>
+</div>
+</section>
+
+<section class="device-wrap">
+<div class="device-label">05 — Continue / Empty state</div>
+<div class="phone" data-screen="empty">
+  <div class="status"><span>9:41</span><span class="right">●●● ▰</span></div>
+  <header class="apphead"><div class="wordmark">STILL<span style="color:var(--accent)">.</span></div><div class="headmeta">YOUR WATCH LOG</div></header>
+  <div class="content">
+    <div class="empty"><div class="empty-mark">◷</div><h2>Nothing in progress.</h2><p>Your next episode will be waiting here. Add a title from your library or search to get started.</p><button onclick="focusSearch()">FIND A TITLE &nbsp; ↗</button></div>
+  </div>
+  <nav class="bottomnav"><button class="navitem active"><span class="navicon">◷</span>Continue</button><button class="navitem" onclick="scrollToLibrary()"><span class="navicon">▤</span>Library</button><button class="searchnav" onclick="focusSearch()">⌕</button></nav>
+</div>
+</section>
+</main>
+<script>
+const titles = [
+ {id:'frieren',name:"Frieren: Beyond Journey's End",type:'Anime',shelf:'Continue',episode:29,season:1,total:38,next:'Shall We Go, Then?',poster:'frieren',year:2023},
+ {id:'onepiece',name:'One Piece',type:'Anime',shelf:'Continue',episode:1156,season:1,total:0,next:'The Long-sought Elbaph! The Big Reunion Banquet!',poster:'onepiece',year:1999},
+ {id:'leyla',name:'Leyla ile Mecnun',type:'Shows',shelf:'Continue',episode:11,season:2,total:0,next:'Hayat, Damarlarından Tutup Zorla İçine Çeker İnsanı',poster:'leyla',year:2011},
+ {id:'severance',name:'Severance',type:'Shows',shelf:'Continue',episode:4,season:2,total:0,next:"Woe's Hollow",poster:'severance',year:2022},
+ {id:'dune',name:'Dune',type:'Movies',shelf:'Watchlist',poster:'',year:2021},
+ {id:'spirited',name:'Spirited Away',type:'Anime',shelf:'Watchlist',poster:'',year:2001},
+ {id:'yourname',name:'Your Name',type:'Anime',shelf:'Watchlist',poster:'',year:2016},
+ {id:'thing',name:'The Thing',type:'Movies',shelf:'Watchlist',poster:'',year:1982},
+ {id:'kisu',name:'Kış Uykusu',type:'Movies',shelf:'Watchlist',poster:'',year:2014},
+ {id:'office',name:'The Office',type:'Shows',shelf:'Watchlist',poster:'',year:2005},
+ {id:'bleach',name:'Bleach',type:'Anime',shelf:'Watchlist',poster:'',year:2004},
+ {id:'ezel',name:'Ezel',type:'Shows',shelf:'Watchlist',poster:'',year:2009}
+];
+let lastAction=null,activeShelf='Watchlist',activeFilter='All';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function posterClass(t){return t.poster||''}
+function poster(t,large=false){return `<div class="poster ${posterClass(t)} ${large?'large':''}">${esc(t.name)}</div>`}
+function epLabel(t){return t.season>1?`S${t.season} · E${t.episode}`:`EPISODE ${t.episode}`}
+function renderContinue(){
+ const list=titles.filter(t=>t.shelf==='Continue');
+ const el=document.getElementById('continue-list');
+ if(!list.length){el.innerHTML='<div class="screen-note">No active titles.</div>';return}
+ el.innerHTML=list.map(t=>`<article class="showrow">${poster(t)}<div class="showinfo"><div><div class="showtitle">${esc(t.name)}</div><div class="episode"><strong>${epLabel(t)}</strong><br>${esc(t.next)}</div></div><div class="rowbottom"><span class="progress">${t.total?`${t.episode-1} / ${t.total} watched`:`Season ${t.season}`}</span><button class="watched" onclick="markWatched('${t.id}')">✓ &nbsp; WATCHED</button></div></div></article>`).join('');
+}
+function markWatched(id){
+ const t=titles.find(x=>x.id===id);if(!t||t.shelf!=='Continue')return;
+ lastAction={id,episode:t.episode,season:t.season,next:t.next};
+ t.episode++;if(t.total&&t.episode>t.total){t.shelf='Finished'}else{t.next='Next episode';}
+ renderContinue();showToast(`${t.name} · ${lastAction.season>1?'S'+lastAction.season+' · ':''}E${lastAction.episode} marked watched.`);
+}
+function showToast(msg){
+ document.querySelectorAll('.toast').forEach(el=>{el.classList.add('show');el.querySelector('span').textContent=msg});
+}
+function undoLast(){
+ if(!lastAction)return;const t=titles.find(x=>x.id===lastAction.id);
+ t.shelf='Continue';t.episode=lastAction.episode;t.season=lastAction.season;t.next=lastAction.next;lastAction=null;
+ renderContinue();document.querySelectorAll('.toast').forEach(el=>el.classList.remove('show'));
+}
+function renderLibrary(){
+ const list=titles.filter(t=>t.shelf===activeShelf&&(activeFilter==='All'||t.type===activeFilter));
+ document.querySelectorAll('[data-shelf]').forEach(b=>b.classList.toggle('active',b.dataset.shelf===activeShelf));
+ document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));
+ document.getElementById('library-grid').innerHTML=list.length?list.map(t=>`<div class="tile" onclick="showTitle('${t.id}')">${poster(t)}<div class="tiletitle">${esc(t.name)}</div><div class="tilemeta">${t.year} · ${t.type}</div></div>`).join(''):'<p class="screen-note">Nothing here yet.</p>';
+}
+document.querySelectorAll('[data-shelf]').forEach(b=>b.addEventListener('click',()=>{activeShelf=b.dataset.shelf;renderLibrary()}));
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;renderLibrary()}));
+function renderSearch(){
+ const q=document.getElementById('search-input').value.trim().toLowerCase();
+ const found=titles.filter(t=>!q||t.name.toLowerCase().includes(q)).slice(0,8);
+ document.getElementById('search-results').innerHTML=found.map(t=>{
+ let buttons=t.shelf==='Continue'?`<button class="mini primary" onclick="markWatched('${t.id}')">Mark watched</button>`:
+ t.shelf==='Watchlist'?`<button class="mini primary" onclick="startWatching('${t.id}')">Start watching</button><button class="mini" onclick="setShelf('${t.id}','Watchlist')">In watchlist</button>`:
+ `<button class="mini primary" onclick="setShelf('${t.id}','Watchlist')">Add to watchlist</button>`;
+ return `<div class="result">${poster(t)}<div><div class="resulttitle">${esc(t.name)}</div><div class="resultmeta">${t.year} · ${t.type}</div><div class="actions">${buttons}</div></div></div>`
+ }).join('')||'<p class="screen-note">No titles found.</p>';
+}
+function startWatching(id){const t=titles.find(x=>x.id===id);t.shelf='Continue';t.episode=t.episode||1;t.season=t.season||1;t.next=t.next||'Episode 1';renderSearch();renderContinue()}
+function setShelf(id,shelf){const t=titles.find(x=>x.id===id);t.shelf=shelf;renderSearch();renderLibrary()}
+function showTitle(id){const t=titles.find(x=>x.id===id);if(!t)return;document.querySelector('[data-screen="detail"] .detailcopy h1').textContent=t.name;document.querySelector('[data-screen="detail"] .poster.large').textContent=t.name;document.querySelector('[data-screen="detail"] .facts').innerHTML=`${t.year} · ${t.type}<br>${t.season||'—'} season · ${t.total||'—'} episodes<br>Personal watch log`;document.querySelector('[data-screen="detail"] .detailaction').textContent=t.shelf==='Continue'?`MARK ${epLabel(t)} WATCHED →`:'ADD TO WATCHLIST →';}
+function focusSearch(){document.querySelector('[data-screen="search"]').scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});setTimeout(()=>document.getElementById('search-input').focus(),250)}
+function scrollToLibrary(){document.querySelector('[data-screen="library"]').scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+function scrollToContinue(){document.querySelector('[data-screen="continue"]').scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+renderContinue();renderLibrary();renderSearch();
+</script>
+</body>
+</html>

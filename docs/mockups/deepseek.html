@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SLATE — tracker mockup</title>
+<style>
+  :root{
+    --bg:#E9E9E5;
+    --paper:#FFFFFF;
+    --ink:#111110;
+    --muted:#6E6E68;
+    --hair:#D3D3CD;
+    --accent:#FF4A1C;
+    --accent-strong:#C4320A;
+    --font:"Helvetica Neue",Helvetica,Arial,"Segoe UI",Roboto,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#141412}
+  body{
+    font-family:var(--font);
+    color:#E9E9E5;
+    padding:40px 36px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- page furniture ---------- */
+  .pagehead{max-width:1600px;margin:0 auto 34px;display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
+  .brand{
+    font-size:13px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;
+    border:1.5px solid #E9E9E5;padding:7px 12px;
+  }
+  .pagehead p{font-size:13px;color:#9A9A92;letter-spacing:.01em;max-width:640px;line-height:1.55}
+
+  .rack{
+    display:flex;gap:40px;overflow-x:auto;padding-bottom:26px;align-items:flex-start;
+    max-width:1600px;margin:0 auto;scrollbar-color:#3a3a36 #141412;
+  }
+  .phone-wrap{flex:0 0 auto}
+  .phone-wrap figcaption{
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8A8A82;
+    margin-bottom:11px;font-weight:700;
+  }
+
+  /* ---------- phone ---------- */
+  .phone{
+    width:390px;height:844px;background:var(--bg);color:var(--ink);
+    border:1px solid #43433E;border-radius:2px;overflow:hidden;position:relative;
+    display:flex;flex-direction:column;
+    box-shadow:0 30px 70px rgba(0,0,0,.62);
+    font-size:14px;line-height:1.35;text-align:left;
+  }
+  .statusbar{
+    height:26px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:10px;font-weight:700;letter-spacing:.06em;opacity:.5;
+  }
+  .bat{width:18px;height:8px;border:1.2px solid currentColor;position:relative}
+  .bat::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:currentColor}
+  .bat::before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:72%;background:currentColor}
+
+  .topbar{
+    flex:0 0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;border-bottom:1.5px solid var(--ink);gap:10px;
+  }
+  .topbar h1{font-size:12.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+  .topbar .meta{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .back{
+    width:44px;height:44px;margin-left:-12px;background:none;border:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;color:var(--ink);
+  }
+  .back svg{width:20px;height:20px}
+
+  .scroll{flex:1 1 auto;overflow-y:auto;padding:14px 16px 22px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{width:0;height:0}
+
+  /* ---------- tab bar ---------- */
+  .tabbar{
+    flex:0 0 auto;height:64px;display:grid;grid-template-columns:1fr 1fr 1fr;
+    border-top:1.5px solid var(--ink);background:var(--paper);
+  }
+  .tab{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;
+    color:var(--ink);background:none;border:0;border-right:1px solid var(--hair);
+    cursor:pointer;font-family:inherit;
+  }
+  .tab:last-child{border-right:0}
+  .tab svg{width:19px;height:19px}
+  .tab.on{background:var(--ink);color:var(--paper)}
+
+  /* ---------- posters ---------- */
+  .poster{
+    position:relative;overflow:hidden;flex:0 0 auto;
+    display:flex;align-items:flex-end;color:#fff;padding:7px;
+  }
+  .poster-t{
+    position:relative;z-index:2;font-size:10.5px;font-weight:800;text-transform:uppercase;
+    line-height:1.08;letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.25);
+  }
+  .poster::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.36) 100%);
+  }
+  .poster-sm{width:62px;height:93px;padding:6px}
+  .poster-sm .poster-t{font-size:8.5px}
+  .poster-xs{width:46px;height:69px;padding:5px}
+  .poster-xs .poster-t{font-size:7px}
+  .poster-lg{width:112px;height:168px;padding:9px}
+  .poster-lg .poster-t{font-size:12px}
+
+  /* film-strip sprocket edge, only on library + hero posters */
+  .sprocket::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:6px;z-index:3;
+    background:repeating-linear-gradient(to bottom,
+      rgba(255,255,255,.34) 0 5px, rgba(255,255,255,0) 5px 13px);
+  }
+  .sprocket{padding-left:12px}
+
+  /* ---------- continue card ---------- */
+  .card{
+    background:var(--paper);border:1.5px solid var(--ink);padding:12px;
+    margin-bottom:12px;position:relative;
+    transition:background .2s ease;
+  }
+  .card.marking{background:#FFF3EE}
+  .card-main{display:flex;gap:12px;align-items:flex-start}
+  .card-info{flex:1 1 auto;min-width:0}
+  .card-title{
+    font-size:15px;font-weight:700;letter-spacing:-.012em;line-height:1.2;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-code{margin-top:7px}
+  .tag{
+    display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);
+    padding:3px 6px;
+  }
+  .card-eptitle{
+    margin-top:7px;font-size:12px;line-height:1.32;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .prog{height:4px;background:var(--hair);margin-top:13px}
+  .prog-bar{height:100%;background:var(--ink);width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .prog-num{
+    margin-top:6px;display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .btn-mark{
+    margin-top:11px;width:100%;height:48px;background:var(--ink);color:var(--paper);
+    border:0;cursor:pointer;font-family:inherit;font-size:11px;font-weight:800;
+    letter-spacing:.11em;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .14s ease,transform .08s ease;
+  }
+  .btn-mark:active{transform:scale(.986)}
+  .btn-mark.done{background:var(--accent-strong);color:#fff}
+
+  /* the stamp */
+  .stamp{
+    position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+    background:rgba(17,17,16,.62);color:var(--accent);
+    font-size:30px;font-weight:900;line-height:1;opacity:0;
+    transform:scale(2) rotate(-14deg);
+  }
+  .card.marking .stamp{animation:stampPop .46s cubic-bezier(.2,1.45,.42,1) forwards}
+  @keyframes stampPop{
+    0%{opacity:0;transform:scale(2.1) rotate(-16deg)}
+    58%{opacity:1;transform:scale(.9) rotate(-9deg)}
+    100%{opacity:1;transform:scale(1) rotate(-9deg)}
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:absolute;left:12px;right:12px;bottom:76px;height:56px;z-index:30;
+    background:var(--ink);color:var(--paper);
+    display:flex;align-items:center;justify-content:space-between;
+    transform:translateY(150%);opacity:0;pointer-events:none;
+    transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .18s ease;
+  }
+  .toast.show{transform:translateY(0);opacity:1;pointer-events:auto}
+  .toast-msg{padding-left:14px;font-size:12px;font-weight:600;letter-spacing:.01em}
+  .toast-msg b{font-family:var(--mono);color:var(--accent);font-weight:700}
+  .toast-undo{
+    height:56px;padding:0 18px;background:none;border:0;border-left:1.5px solid #3D3D38;
+    color:var(--accent);font-family:inherit;font-size:11px;font-weight:800;
+    letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+  }
+  .toast-line{position:absolute;left:0;bottom:0;height:2px;background:var(--accent);width:100%}
+  .toast.show .toast-line{animation:drain 5s linear forwards}
+  @keyframes drain{from{width:100%}to{width:0}}
+
+  /* ---------- library ---------- */
+  .filterbar{
+    display:flex;gap:0;border-bottom:1.5px solid var(--ink);margin:0 -16px 18px;
+    padding:0 16px;background:var(--bg);
+  }
+  .filter{
+    background:none;border:0;font-family:inherit;font-size:10px;font-weight:800;
+    letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+    padding:0 14px 10px 0;margin-right:6px;cursor:pointer;position:relative;height:44px;
+    display:flex;align-items:flex-end;
+  }
+  .filter.on{color:var(--ink)}
+  .filter.on::after{
+    content:"";position:absolute;left:0;right:14px;bottom:-1.5px;height:3px;background:var(--ink);
+  }
+
+  .sec-head{display:flex;align-items:center;gap:9px;margin:0 0 11px}
+  .sec-head h2{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+  .sec-head .rule{flex:1;height:1px;background:var(--ink);opacity:.28}
+  .sec-head .count{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.08em}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:26px}
+  .lib-item{display:block;text-decoration:none;color:inherit}
+  .lib-item .poster{width:100%;aspect-ratio:2/3}
+  .lib-item .poster-t{font-size:10.5px}
+  .lib-meta{
+    margin-top:6px;font-size:9px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .lib-item:active .poster{outline:2px solid var(--accent);outline-offset:-2px}
+
+  /* ---------- title page ---------- */
+  .tp-title{
+    font-size:26px;font-weight:800;letter-spacing:-.028em;line-height:1.06;
+    margin:2px 0 16px;
+  }
+  .tp-hero{display:flex;gap:14px;margin-bottom:16px}
+  .facts{flex:1;display:flex;flex-direction:column;justify-content:flex-start}
+  .facts > div{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:6px 0;border-bottom:1px solid var(--hair);
+  }
+  .facts dt{
+    font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  }
+  .facts dd{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .rating{
+    display:flex;align-items:center;justify-content:space-between;
+    border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
+    padding:8px 0;margin-bottom:16px;
+  }
+  .rating-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .stars{display:flex;gap:0;margin-right:-8px}
+  .star{
+    width:44px;height:44px;background:none;border:0;cursor:pointer;
+    font-size:22px;line-height:1;color:var(--hair);font-family:inherit;
+    display:flex;align-items:center;justify-content:center;
+    transition:color .12s ease,transform .1s ease;
+  }
+  .star:active{transform:scale(.9)}
+  .star.on{color:var(--ink)}
+
+  .note{display:block;margin-bottom:20px}
+  .note-label{
+    display:block;font-size:9px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:7px;
+  }
+  .note textarea{
+    width:100%;min-height:66px;border:1.5px solid var(--ink);background:var(--paper);
+    border-radius:0;padding:10px;font-family:inherit;font-size:12.5px;line-height:1.45;
+    color:var(--ink);resize:none;outline:none;
+  }
+  .note textarea:focus{box-shadow:inset 0 0 0 1px var(--ink)}
+
+  .here{
+    display:inline-block;background:var(--ink);color:var(--paper);
+    font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    padding:5px 9px;margin-bottom:11px;
+  }
+  .epgrid{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
+    max-height:264px;overflow-y:auto;scrollbar-width:none;
+  }
+  .epgrid::-webkit-scrollbar{width:0}
+  .ep{
+    height:48px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;border:1px solid var(--hair);
+    color:var(--muted);background:var(--paper);
+  }
+  .ep.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .ep.next{border:2px solid var(--accent);color:var(--ink);font-weight:800;background:#fff}
+
+  .actionbar{
+    flex:0 0 auto;padding:11px 16px;border-top:1.5px solid var(--ink);background:var(--paper);
+  }
+  .actionbar .btn-mark{margin-top:0;height:52px}
+
+  /* ---------- search ---------- */
+  .searchwrap{flex:0 0 auto;padding:13px 16px 14px}
+  .searchbox{position:relative}
+  .searchbox svg{
+    position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    width:17px;height:17px;color:var(--ink);opacity:.6;
+  }
+  .searchbox input{
+    width:100%;height:48px;border:2px solid var(--ink);background:var(--paper);
+    border-radius:0;padding:0 12px 0 40px;font-family:inherit;font-size:15px;
+    font-weight:600;letter-spacing:-.005em;color:var(--ink);outline:none;
+  }
+  .searchbox input::placeholder{color:var(--muted);font-weight:500;opacity:.8}
+
+  .res{border-bottom:1px solid var(--hair);padding:14px 0}
+  .res-main{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px}
+  .res-txt{flex:1;min-width:0}
+  .res-title{
+    font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.22;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .res-meta{
+    margin-top:4px;font-size:10px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .res-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .ract{
+    height:48px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);
+    font-family:inherit;font-size:9px;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;cursor:pointer;padding:0 4px;
+    transition:background .12s ease,color .12s ease;
+  }
+  .ract.on{background:var(--ink);color:var(--paper)}
+
+  /* ---------- empty state ---------- */
+  .empty{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 34px;text-align:center;
+  }
+  .empty-poster{
+    width:118px;height:177px;border:2px dashed var(--ink);opacity:.32;
+    display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:300;color:var(--ink);
+    transform:rotate(-3deg);margin-bottom:30px;
+  }
+  .empty h2{
+    font-size:25px;font-weight:800;letter-spacing:-.026em;line-height:1.06;margin-bottom:11px;
+  }
+  .empty p{
+    font-size:12.5px;line-height:1.5;color:var(--muted);max-width:250px;margin-bottom:26px;
+  }
+  .empty-actions{display:flex;gap:8px;width:100%}
+  .ebtn{
+    flex:1;height:48px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);
+    font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.12em;
+    text-transform:uppercase;cursor:pointer;
+  }
+  .ebtn.solid{background:var(--ink);color:var(--paper)}
+</style>
+</head>
+<body>
+
+<header class="pagehead">
+  <div class="brand">Slate</div>
+  <p>A local-first tracker for movies, shows and anime. Five screens, one tap to mark the next episode.</p>
+</header>
+
+<main class="rack">
+
+  <!-- ============ 01 CONTINUE ============ -->
+  <figure class="phone-wrap">
+    <figcaption>01 — Continue</figcaption>
+    <div class="phone" id="p-continue">
+      <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+      <header class="topbar">
+        <h1>Slate</h1>
+        <span class="meta">4 in progress</span>
+      </header>
+
+      <div class="scroll" id="continueList"></div>
+
+      <nav class="tabbar">
+        <button class="tab on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M6 4l14 8-14 8z"/>
+          </svg>
+          <span>Continue</span>
+        </button>
+        <button class="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+          </svg>
+          <span>Search</span>
+        </button>
+        <button class="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+          <span>Library</span>
+        </button>
+      </nav>
+
+      <div class="toast" id="toast">
+        <span class="toast-msg"></span>
+        <button class="toast-undo" id="undoBtn">Undo</button>
+        <span class="toast-line"></span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- ============ 02 LIBRARY ============ -->
+  <figure class="phone-wrap">
+    <figcaption>02 — Library</figcaption>
+    <div class="phone" id="p-library">
+      <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+      <header class="topbar">
+        <h1>Library</h1>
+        <span class="meta">8 titles</span>
+      </header>
+
+      <div class="scroll" style="padding-top:12px">
+        <div class="filterbar">
+          <button class="filter on" data-f="all">All</button>
+          <button class="filter" data-f="movie">Movies</button>
+          <button class="filter" data-f="show">Shows</button>
+          <button class="filter" data-f="anime">Anime</button>
+        </div>
+
+        <div class="lib-section">
+          <div class="sec-head"><h2>Watchlist</h2><span class="rule"></span><span class="count">04</span></div>
+          <div class="grid">
+            <a class="lib-item" data-type="movie">
+              <div class="poster sprocket" style="background:#7A4A12"><span class="poster-t">Dune</span></div>
+              <div class="lib-meta">Movie · 2021</div>
+            </a>
+            <a class="lib-item" data-type="anime">
+              <div class="poster sprocket" style="background:#0F5A52"><span class="poster-t">Spirited Away</span></div>
+              <div class="lib-meta">Anime · 2001</div>
+            </a>
+            <a class="lib-item" data-type="anime">
+              <div class="poster sprocket" style="background:#8A1F3D"><span class="poster-t">Your Name</span></div>
+              <div class="lib-meta">Anime · 2016</div>
+            </a>
+            <a class="lib-item" data-type="movie">
+              <div class="poster sprocket" style="background:#1F3A5F"><span class="poster-t">The Thing</span></div>
+              <div class="lib-meta">Movie · 1982</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="lib-section">
+          <div class="sec-head"><h2>Finished</h2><span class="rule"></span><span class="count">02</span></div>
+          <div class="grid">
+            <a class="lib-item" data-type="movie">
+              <div class="poster sprocket" style="background:#3A3A36"><span class="poster-t">Kış Uykusu</span></div>
+              <div class="lib-meta">Movie · 2014</div>
+            </a>
+            <a class="lib-item" data-type="show">
+              <div class="poster sprocket" style="background:#2E4A1F"><span class="poster-t">The Office</span></div>
+              <div class="lib-meta">Show · 2005</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="lib-section">
+          <div class="sec-head"><h2>Dropped</h2><span class="rule"></span><span class="count">02</span></div>
+          <div class="grid">
+            <a class="lib-item" data-type="anime">
+              <div class="poster sprocket" style="background:#8A2E1C"><span class="poster-t">Bleach</span></div>
+              <div class="lib-meta">Anime · 2004</div>
+            </a>
+            <a class="lib-item" data-type="show">
+              <div class="poster sprocket" style="background:#173D34"><span class="poster-t">Ezel</span></div>
+              <div class="lib-meta">Show · 2009</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabbar">
+        <button class="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M6 4l14 8-14 8z"/>
+          </svg>
+          <span>Continue</span>
+        </button>
+        <button class="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+          </svg>
+          <span>Search</span>
+        </button>
+        <button class="tab on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+          <span>Library</span>
+        </button>
+      </nav>
+    </div>
+  </figure>
+
+  <!-- ============ 03 TITLE PAGE ============ -->
+  <figure class="phone-wrap">
+    <figcaption>03 — Title page</figcaption>
+    <div class="phone" id="p-title">
+      <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+      <header class="topbar">
+        <button class="back" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+            <path d="M15 4L7 12l8 8"/>
+          </svg>
+        </button>
+        <span class="meta">Title</span>
+      </header>
+
+      <div class="scroll" style="padding-top:10px">
+        <h1 class="tp-title">Frieren: Beyond Journey's End</h1>
+
+        <div class="tp-hero">
+          <div class="poster poster-lg sprocket" style="background:#173D34">
+            <span class="poster-t">Frieren</span>
+          </div>
+          <dl class="facts">
+            <div><dt>Type</dt><dd>Anime</dd></div>
+            <div><dt>Year</dt><dd>2023</dd></div>
+            <div><dt>Seasons</dt><dd>1</dd></div>
+            <div><dt>Episodes</dt><dd>38</dd></div>
+            <div><dt>Status</dt><dd>Watching</dd></div>
+          </dl>
+        </div>
+
+        <div class="rating">
+          <span class="rating-label">Your rating</span>
+          <span class="stars" id="stars">
+            <button class="star on">★</button>
+            <button class="star on">★</button>
+            <button class="star on">★</button>
+            <button class="star on">★</button>
+            <button class="star">★</button>
+          </span>
+        </div>
+
+        <label class="note">
+          <span class="note-label">Private note</span>
+          <textarea>Watched 1–28 across three nights. The quiet episodes are the best ones. Rewatch the funeral scene before the finale.</textarea>
+        </label>
+
+        <div class="sec-head" style="margin-bottom:12px">
+          <h2>Season 1</h2><span class="rule"></span><span class="count">38 eps</span>
+        </div>
+
+        <div class="here">Watched up to E28</div>
+        <div class="epgrid" id="epgrid"></div>
+      </div>
+
+      <div class="actionbar">
+        <button class="btn-mark tp-mark">Mark E29 watched</button>
+      </div>
+    </div>
+  </figure>
+
+  <!-- ============ 04 SEARCH ============ -->
+  <figure class="phone-wrap">
+    <figcaption>04 — Search</figcaption>
+    <div class="phone" id="p-search">
+      <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+      <header class="topbar">
+        <h1>Search</h1>
+        <span class="meta">6 results</span>
+      </header>
+
+      <div class="searchwrap">
+        <div class="searchbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+          </svg>
+          <input id="searchInput" placeholder="Search titles, years, people" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="scroll" id="searchResults" style="padding-top:0">
+        <div class="res" data-title="frieren: beyond journey's end">
+          <div class="res-main">
+            <div class="poster poster-xs" style="background:#173D34"><span class="poster-t">Frieren</span></div>
+            <div class="res-txt">
+              <div class="res-title">Frieren: Beyond Journey's End</div>
+              <div class="res-meta">Anime · 2023 · 38 episodes</div>
+            </div>
+          </div>
+          <div class="res-actions">
+            <button class="ract" data-off="+ Watchlist" data-on="✓ In list">+ Watchlist</button>
+            <button class="ract" data-off="▶ Start" data-on="▶ Watching">▶ Start</button>
+            <button class="ract" data-off="Mark watched" data-on="✓ Watched">Mark watched</button>
+          </div>
+        </div>
+
+        <div class="res" data-title="dune">
+          <div class="res-main">
+            <div class="poster poster-xs" style="background:#7A4A12"><span class="poster-t">Dune</span></div>
+            <div class="res-txt">
+              <div class="res-title">Dune</div>
+              <div class="res-meta">Movie · 2021 · 2h 35m</div>
+            </div>
+          </div>
+          <div class="res-actions">
+            <button class="ract on" data-off="+ Watchlist" data-on="✓ In list">✓ In list</button>
+            <button class="ract" data-off="▶ Start" data-on="▶ Watching">▶ Start</button>
+            <button class="ract" data-off="Mark watched" data-on="✓ Watched">Mark watched</button>
+          </div>
+        </div>
+
+        <div class="res" data-title="severance">
+          <div class="res-main">
+            <div class="poster poster-xs" style="background:#3A3A36"><span class="poster-t">Severance</span></div>
+            <div class="res-txt">
+              <div class="res-title">Severance</div>
+              <div class="res-meta">Show · 2022 · 19 episodes</div>
+            </div>
+          </div>
+          <div class="res-actions">
+            <button class="ract" data-off="+ Watchlist" data-on="✓ In list">+ Watchlist</button>
+            <button class="ract" data-off="▶ Start" data-on="▶ Watching">▶ Start</button>
+            <button class="ract" data-off="Mark watched" data-on="✓ Watched">Mark watched</button>
+          </div>
+        </div>
+
+        <div class="res" data-title="spirited away">
+          <div class="res-main">
+            <div class="poster poster-xs" style="background:#0F5A52"><span class="poster-t">Spirited Away</span></div>
+            <div class="res-txt">
+              <div class="res-title">Spirited Away</div>
+              <div class="res-meta">Anime · 2001 · 2h 5m</div>
+            </div>
+          </div>
+          <div class="res-actions">
+            <button class="ract on" data-off="+ Watchlist" data-on="✓ In list">✓ In list</button>
+            <button class="ract" data-off="▶ Start" data-on="▶ Watching">▶ Start</button>
+            <button class="ract" data-off="Mark watched" data-on="✓ Watched">Mark watched</button>
+          </div>
+        </div>
+
+        <div class="res" data-title="bleach">
+          <div class="res-main">
+            <div class="poster poster-xs" style="background:#8A2E1C"><span class="poster-t">Bleach</span></div>
+            <div class="res-txt">
+              <div class="res-title">Bleach</div>
+              <div class="res-meta">Anime · 2004 · 366 episodes</div>
+            </div>
+          </div>
+          <div class="res-actions">
+            <button class="ract" data-off="+ Watchlist" data-on="✓ In list">+ Watchlist</button>
+            <button class="ract" data-off="▶ Start" data-on="▶ Watching">▶ Start</button>
+            <button class="ract" data-off="Mark watched" data-on="✓ Watched">Mark watched</button>
+          </div>
+        </div>
+
+        <div class="res" data-title="one piece">
+          <div class="res-main">
+            <div class="poster poster-xs" style="background:#8A2E1C"><span class="poster-t">One Piece</span></div>
+            <div class="res-txt">
+              <div class="res-title">One Piece</div>
+              <div class="res-meta">Anime · 1999 · 1,157 episodes</div>
+            </div>
+          </div>
+          <div class="res-actions">
+            <button class="ract" data-off="+ Watchlist" data-on="✓ In list">+ Watchlist</button>
+            <button class="ract" data-off="▶ Start" data-on="▶ Watching">▶ Start</button>
+            <button class="ract" data-off="Mark watched" data-on="✓ Watched">Mark watched</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- ============ 05 CONTINUE EMPTY ============ -->
+  <figure class="phone-wrap">
+    <figcaption>05 — Continue, empty</figcaption>
+    <div class="phone" id="p-empty">
+      <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+      <header class="topbar">
+        <h1>Slate</h1>
+        <span class="meta">0 in progress</span>
+      </header>
+
+      <div class="empty">
+        <div class="empty-poster">—</div>
+        <h2>Nothing in progress.</h2>
+        <p>Pick something from your library, or search for it. Whatever you start watching shows up here with the next episode ready.</p>
+        <div class="empty-actions">
+          <button class="ebtn solid">Open library</button>
+          <button class="ebtn">Search</button>
+        </div>
+      </div>
+
+      <nav class="tabbar">
+        <button class="tab on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M6 4l14 8-14 8z"/>
+          </svg>
+          <span>Continue</span>
+        </button>
+        <button class="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+          </svg>
+          <span>Search</span>
+        </button>
+        <button class="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+          <span>Library</span>
+        </button>
+      </nav>
+    </div>
+  </figure>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- model ---------- */
+  var SHOWS = {
+    frieren:{
+      id:"frieren", title:"Frieren: Beyond Journey's End", short:"Frieren", color:"#173D34",
+      type:"Anime", year:2023, seasons:1, seasonEps:[38], season:1, ep:29,
+      titles:{29:"Shall We Go, Then?"}
+    },
+    severance:{
+      id:"severance", title:"Severance", short:"Severance", color:"#3A3A36",
+      type:"Show", year:2022, seasons:2, seasonEps:[9,10], season:2, ep:4,
+      titles:{4:"Woe's Hollow"}
+    },
+    leyla:{
+      id:"leyla", title:"Leyla ile Mecnun", short:"Leyla ile Mecnun", color:"#1F3A5F",
+      type:"Show", year:2011, seasons:3, seasonEps:[29,29,32], season:2, ep:11,
+      titles:{11:"Hayat, Damarlarından Tutup Zorla İçine Çeker İnsanı"}
+    },
+    onepiece:{
+      id:"onepiece", title:"One Piece", short:"One Piece", color:"#8A2E1C",
+      type:"Anime", year:1999, seasons:1, seasonEps:[1157], season:1, ep:1156,
+      titles:{1156:"The Long-sought Elbaph! The Big Reunion Banquet!"}
+    }
+  };
+  var ORDER = ["frieren","severance","leyla","onepiece"];
+
+  function total(s){ return s.seasonEps[s.season-1]; }
+  function fmt(n){ return n.toLocaleString("en-US"); }
+  function code(s){
+    return s.seasons > 1 ? ("S" + s.season + "·E" + s.ep) : ("E" + s.ep);
+  }
+  function epTitle(s){
+    return s.titles[s.ep] || ("Episode " + fmt(s.ep));
+  }
+
+  /* ---------- continue cards ---------- */
+  var list = document.getElementById("continueList");
+
+  function buildCard(s){
+    var el = document.createElement("article");
+    el.className = "card";
+    el.dataset.id = s.id;
+    el.innerHTML =
+      '<div class="card-main">' +
+        '<div class="poster poster-sm" style="background:' + s.color + '">' +
+          '<span class="poster-t">' + s.short + '</span>' +
+          '<div class="stamp">\u2713</div>' +
+        '</div>' +
+        '<div class="card-info">' +
+          '<h3 class="card-title">' + s.title + '</h3>' +
+          '<div class="card-code"><span class="tag"></span></div>' +
+          '<p class="card-eptitle"></p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="prog"><div class="prog-bar"></div></div>' +
+      '<div class="prog-num"><span></span><span></span></div>' +
+      '<button class="btn-mark"></button>';
+
+    el.querySelector(".btn-mark").addEventListener("click", function(){
+      markWatched(s, el);
+    });
+    return el;
+  }
+
+  function sync(el, s){
+    var tot = total(s), done = Math.max(0, Math.min(s.ep - 1, tot));
+    el.querySelector(".tag").textContent = code(s);
+    el.querySelector(".card-eptitle").textContent = epTitle(s);
+    el.querySelector(".prog-bar").style.width = (done / tot * 100) + "%";
+    var nums = el.querySelectorAll(".prog-num span");
+    nums[0].textContent = fmt(done) + " / " + fmt(tot);
+    nums[1].textContent = Math.round(done / tot * 100) + "%";
+    var btn = el.querySelector(".btn-mark");
+    btn.textContent = "Mark " + code(s) + " watched";
+    btn.classList.remove("done");
+  }
+
+  ORDER.forEach(function(id){
+    var s = SHOWS[id];
+    var el = buildCard(s);
+    list.appendChild(el);
+    sync(el, s);
+  });
+
+  /* ---------- marking ---------- */
+  var toast = document.getElementById("toast");
+  var toastMsg = toast.querySelector(".toast-msg");
+  var undoBtn = document.getElementById("undoBtn");
+  var toastTimer = null;
+  var lastAction = null;
+
+  function showToast(label){
+    toastMsg.innerHTML = "<b>" + label + "</b> marked watched";
+    toast.classList.remove("show");
+    void toast.offsetWidth;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5000);
+  }
+
+  function hideToast(){
+    toast.classList.remove("show");
+    clearTimeout(toastTimer);
+  }
+
+  function markWatched(s, el){
+    var tot = total(s);
+    if (s.ep > tot) return;
+
+    var before = s.ep;
+    var label = code(s);
+    var tok = String(Math.random());
+
+    s.ep = before + 1;
+    el.dataset.tok = tok;
+
+    var btn = el.querySelector(".btn-mark");
+    el.classList.add("marking");
+    btn.classList.add("done");
+    btn.textContent = "\u2713 Watched";
+
+    /* progress bar animates immediately */
+    var done = s.ep - 1;
+    el.querySelector(".prog-bar").style.width = (done / tot * 100) + "%";
+    var nums = el.querySelectorAll(".prog-num span");
+    nums[0].textContent = fmt(done) + " / " + fmt(tot);
+    nums[1].textContent = Math.round(done / tot * 100) + "%";
+
+    /* after the stamp lands, the row becomes the *next* episode */
+    setTimeout(function(){
+      if (el.dataset.tok !== tok) return;
+      el.classList.remove("marking");
+      el.querySelector(".tag").textContent = code(s);
+      el.querySelector(".card-eptitle").textContent = epTitle(s);
+      btn.classList.remove("done");
+      btn.textContent = "Mark " + code(s) + " watched";
+    }, 900);
+
+    showToast(label);
+    lastAction = { prev: before, s: s, el: el };
+  }
+
+  undoBtn.addEventListener("click", function(){
+    if (!lastAction) return;
+    var a = lastAction;
+    a.el.dataset.tok = "cancelled";
+    a.el.classList.remove("marking");
+    a.s.ep = a.prev;
+    sync(a.el, a.s);
+    hideToast();
+    lastAction = null;
+  });
+
+  /* ---------- library filter ---------- */
+  var lib = document.getElementById("p-library");
+  var filterbar = lib.querySelector(".filterbar");
+
+  filterbar.addEventListener("click", function(e){
+    var b = e.target.closest(".filter");
+    if (!b) return;
+    filterbar.querySelectorAll(".filter").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+
+    var f = b.dataset.f;
+    lib.querySelectorAll(".lib-item").forEach(function(it){
+      it.style.display = (f === "all" || it.dataset.type === f) ? "" : "none";
+    });
+    lib.querySelectorAll(".lib-section").forEach(function(sec){
+      var any = Array.prototype.some.call(
+        sec.querySelectorAll(".lib-item"),
+        function(i){ return i.style.display !== "none"; }
+      );
+      sec.style.display = any ? "" : "none";
+    });
+  });
+
+  /* ---------- title page: episode grid ---------- */
+  var grid = document.getElementById("epgrid");
+  var NEXT = 29, TOTAL = 38, cell29 = null;
+
+  for (var i = 1; i <= TOTAL; i++){
+    var d = document.createElement("div");
+    d.className = "ep" + (i < NEXT ? " done" : "") + (i === NEXT ? " next" : "");
+    d.dataset.n = i;
+    d.textContent = i;
+    if (i === NEXT) cell29 = d;
+    grid.appendChild(d);
+  }
+
+  var tpMark = document.querySelector(".tp-mark");
+  tpMark.addEventListener("click", function(){
+    var on = tpMark.classList.toggle("done");
+    tpMark.textContent = on ? "\u2713 Watched" : "Mark E29 watched";
+    if (cell29){
+      cell29.classList.toggle("done", on);
+      cell29.classList.toggle("next", !on);
+    }
+    var here = document.querySelector(".here");
+    if (here) here.textContent = on ? "Watched up to E29" : "Watched up to E28";
+  });
+
+  /* ---------- rating ---------- */
+  var stars = document.querySelectorAll("#stars .star");
+  stars.forEach(function(st, idx){
+    st.addEventListener("click", function(){
+      stars.forEach(function(s2, j){ s2.classList.toggle("on", j <= idx); });
+    });
+  });
+
+  /* ---------- search ---------- */
+  var input = document.getElementById("searchInput");
+  var results = document.getElementById("searchResults");
+
+  input.addEventListener("input", function(){
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    results.querySelectorAll(".res").forEach(function(r){
+      var hit = r.dataset.title.indexOf(q) !== -1;
+      r.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    });
+    var meta = document.querySelector("#p-search .topbar .meta");
+    if (meta) meta.textContent = shown + (shown === 1 ? " result" : " results");
+  });
+
+  results.querySelectorAll(".ract").forEach(function(b){
+    b.addEventListener("click", function(){
+      var on = b.classList.toggle("on");
+      b.textContent = on ? b.dataset.on : b.dataset.off;
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
