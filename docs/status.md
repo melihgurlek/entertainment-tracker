@@ -9,8 +9,9 @@
 
 **Now: phase 1, design**
 - [x] Write the v1 spec
-- [ ] Three visual directions: Continue, Library, Title page
-- [ ] Melih: pick one
+- [x] Three visual directions: Continue, Library, Title page
+- [ ] Melih: pick one (`docs/mockups/index.html`)
+- [ ] Mock the remaining screens in the picked direction: search, settings, add flow
 - [ ] Record it in `docs/design.md`
 
 **Phase 2, core loop on the phone**
@@ -50,3 +51,7 @@
 - Found, and now rules in the spec: One Piece and Naruto Shippuden number episodes straight through
   the seasons; Jujutsu Kaisen and Frieren put everything in one season; Turkish shows come back with
   English names ("As If" for Gibi); announced seasons can be empty; some specials have no date.
+- Done: clickable mockup of three directions in `docs/mockups/index.html`. A Poster (one show at a
+  time), B Ticket (tear off the stub), C Counter (the number is the button). Posters are gitignored.
+- Decided: no app code until a direction is picked and the remaining screens are mocked.
+- Found: TMDB gives Gibi's episode names in English by default, so Turkish shows need Turkish metadata.

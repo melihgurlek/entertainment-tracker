@@ -10,3 +10,4 @@ build/
 *.keystore
 .env*
 .DS_Store
+docs/mockups/img/
