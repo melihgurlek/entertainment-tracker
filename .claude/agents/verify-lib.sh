@@ -1,5 +1,5 @@
 # Helpers for the verify agent. Source in every Bash call: env does not persist between calls.
-P=com.melihgurlek.ticket.verify
+P=com.melihgurlek.stub.verify
 export PATH="$PATH:${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools"
 export ANDROID_SERIAL=${ANDROID_SERIAL:-emulator-5580}
 EVF="${TMPDIR:-/tmp}/ticket-verify/CURRENT"; [ -f "$EVF" ] && EV=$(cat "$EVF")

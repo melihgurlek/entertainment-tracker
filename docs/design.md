@@ -20,5 +20,5 @@ quiet. The working reference is `docs/mockups/one-ticket.html`.
 - **Motion:** only the tear, the colour change (400 ms), and short fades between screens. Android's
   "remove animations" setting turns them off.
 - **Words:** plain and short. The button says what happens, and the message afterwards uses the same word.
-- **Touch:** at least 48 dp. Undo stays for 6 seconds, above the navigation.
+- **Touch:** at least 48 dp. The one exception is the rating stars, 48 high and about 43 wide, so five fit beside the poster. Undo stays for 6 seconds, above the navigation.
 - **Missing poster:** a plain block with the title on it.

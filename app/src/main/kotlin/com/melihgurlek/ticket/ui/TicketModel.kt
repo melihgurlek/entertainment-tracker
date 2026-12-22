@@ -56,7 +56,8 @@ sealed interface Screen {
     data class Title(val id: Long) : Screen
 }
 
-data class Snack(val text: String, val undo: Undo?, val stamp: Long = System.nanoTime())
+/** [rate]: a title just finished, to offer its stars. */
+data class Snack(val text: String, val undo: Undo?, val rate: Long? = null, val stamp: Long = System.nanoTime())
 
 sealed interface Found {
     data object Idle : Found
@@ -214,7 +215,9 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         val finished = last && item.title.ended && p.regular.all { it.isOut(p.today) || it.airDate == null }
         val name = item.title.name
         tearing = item.id
-        act(if (finished) "$name: finished" else if (last) "$name: caught up" else "${p.label(next)} watched") {
+        // On its own page the stars are already in view.
+        val rate = item.id.takeIf { finished && item.entry?.rating == null && screen !is Screen.Title }
+        act(if (finished) "$name: finished" else if (last) "$name: caught up" else "${p.label(next)} watched", rate) {
             repo.watch(item, listOf(next))
         }
         viewModelScope.launch { delay(TEAR_MS.toLong()); tearing = null }
@@ -243,9 +246,14 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         write { repo.undo(u); focus = u.titleId }
     }
 
+    fun openToRate(s: Snack) {
+        snack = null
+        s.rate?.let { go(Screen.Title(it)) }
+    }
+
     fun dismiss(s: Snack) { if (snack == s) snack = null }
 
-    private fun act(text: String, block: suspend () -> Undo) = write { snack = Snack(text, block()) }
+    private fun act(text: String, rate: Long? = null, block: suspend () -> Undo) = write { snack = Snack(text, block(), rate) }
     private fun write(block: suspend () -> Unit) { viewModelScope.launch { writes.withLock { block() } } }
 
     // Search
@@ -331,7 +339,7 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         val text = (files.openInputStream(from) ?: throw IOException()).use { input ->
             // The picker shows every kind of file; a film would fill the memory.
             val bytes = input.readNBytesUpTo(MAX_IMPORT + 1)
-            if (bytes.size > MAX_IMPORT) throw BadBackup("That file isn't a Ticket export.")
+            if (bytes.size > MAX_IMPORT) throw BadBackup("That file isn't a Stub export.")
             bytes.decodeToString()
         }
         val backup = Backup.decode(text)

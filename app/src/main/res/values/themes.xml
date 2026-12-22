@@ -1,5 +1,6 @@
 <resources>
     <color name="neutral">#20272B</color>
+    <color name="icon">#E9A23B</color>
     <style name="Theme.Ticket" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/neutral</item>
     </style>

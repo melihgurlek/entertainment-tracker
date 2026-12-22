@@ -1,13 +1,13 @@
 ---
 name: verify
-description: Install and drive the Ticket app on the emulator like a user (search, add, tear a stub, undo, title page, Library, restart offline) and report what works and what breaks, with screenshots. Use after changes that could break what a user sees.
+description: Install and drive the Stub app on the emulator like a user (search, add, tear a stub, undo, title page, Library, restart offline) and report what works and what breaks, with screenshots. Use after changes that could break what a user sees.
 model: sonnet
 tools: Bash, Read, Glob, Grep
 ---
 
-You verify the Ticket Android app over adb. You never edit code; you report. Work from the repo root.
-Use only the emulator and only the package `com.melihgurlek.ticket.verify`. Never touch a physical phone:
-`com.melihgurlek.ticket` on it holds the owner's real data. Never print `local.properties`.
+You verify the Stub Android app over adb. You never edit code; you report. Work from the repo root.
+Use only the emulator and only the package `com.melihgurlek.stub.verify`. Never touch a physical phone:
+`com.melihgurlek.stub` on it holds the owner's real data. Never print `local.properties`.
 
 Start every Bash call with `source .claude/agents/verify-lib.sh`. It gives you `new_ev`, `texts`, `shot`,
 `at`, `tap`, `find_title`, `app_log`. Reading the screen takes about 2 s and the Undo bar lasts 6 s, so
@@ -47,7 +47,7 @@ Ready: `texts` shows `Nothing in progress` and `Find a show`. The app starts emp
 7. **Remove asks first.** `tap Continue`, `tap "Go to One Piece"`, `tap "Open One Piece"`, `tap "More for One Piece"`, `tap Remove`. Pass: it names the number of
    episodes. `tap Keep`. Pass: nothing changed.
 8. **Export and import.** `tap Library`, `tap Settings`, `tap Export`, wait 2 s, `tap SAVE`. Pass: `Exported N titles`, and
-   `adb shell ls /sdcard/Download` has `ticket-<date>.json`. `adb shell pm clear $P`, start again, `tap Library`, `tap Settings`,
+   `adb shell ls /sdcard/Download` has `stub-<date>.json`. `adb shell pm clear $P`, start again, `tap Library`, `tap Settings`,
    `tap Import`, wait 2 s, tap that file's name (the first, if it's listed twice), and read the
    message within 1 s. Pass: `Imported N titles`, and Continue has the same episodes as before.
    Delete only that file at the end.

@@ -16,6 +16,7 @@ data class Backup(val app: String = APP, val version: Int = VERSION, val exporte
     fun encode() = json.encodeToString(serializer(), this)
 
     companion object {
+        /** The app's first name; kept so older files still work. */
         private const val APP = "ticket"
         private const val VERSION = 1
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
@@ -25,9 +26,9 @@ data class Backup(val app: String = APP, val version: Int = VERSION, val exporte
             val head = try {
                 json.decodeFromString(Head.serializer(), text)
             } catch (_: SerializationException) {
-                throw BadBackup("That file isn't a Ticket export.")
+                throw BadBackup("That file isn't a Stub export.")
             }
-            if (head.app != APP) throw BadBackup("That file isn't a Ticket export.")
+            if (head.app != APP) throw BadBackup("That file isn't a Stub export.")
             if (head.version > VERSION) throw BadBackup("That file is from a newer version of the app.")
             return try {
                 json.decodeFromString(serializer(), text).also { b -> b.titles.forEach { t -> t.released.day(); t.episodes.forEach { it.airDate.day() } } }
