@@ -81,7 +81,10 @@ fun LibraryScreen(model: TicketModel) {
                 Shelf.WATCHLIST -> watchlistGroups(list)
                 else -> emptyList()
             }
-            if (groups.isEmpty()) items(list, key = { it.id }) { Cover(model, it) }
+            if (groups.isEmpty()) items(list, key = { it.id }) {
+                val rating = it.entry!!.rating.takeIf { shelf == Shelf.FINISHED }
+                Cover(model, it, rating?.let { r -> "★ $r" }, rating?.let { r -> "rated $r of 5" })
+            }
             else for ((name, group) in groups) {
                 if (group.isEmpty()) continue
                 if (name.isNotEmpty()) item(key = name, span = { GridItemSpan(maxLineSpan) }) { Text(name, Modifier.padding(top = 6.dp).semantics { heading() }, style = Type.row) }
@@ -91,7 +94,7 @@ fun LibraryScreen(model: TicketModel) {
     }
 }
 
-/** The group says where a show stands, so posters only need a label for the day a show returns. */
+/** The group says where a show stands, so posters only need a label for a coming day, or your rating. */
 private fun watchingGroups(list: List<Item>): List<Pair<String, List<Item>>> {
     val zone = ZoneId.systemDefault()
     val (ready, caughtUp) = list.partition { it.waiting }
@@ -115,9 +118,9 @@ private fun watchlistGroups(list: List<Item>): List<Pair<String, List<Item>>> {
 }
 
 @Composable
-private fun LazyGridItemScope.Cover(model: TicketModel, item: Item, label: String? = null) = Column(
+private fun LazyGridItemScope.Cover(model: TicketModel, item: Item, label: String? = null, spoken: String? = label) = Column(
     Modifier.animateItem().clickable { model.go(Screen.Title(item.id)) }
-        .clearAndSetSemantics { contentDescription = listOfNotNull(item.title.name, label).joinToString(", "); onClick { model.go(Screen.Title(item.id)); true } },
+        .clearAndSetSemantics { contentDescription = listOfNotNull(item.title.name, spoken).joinToString(", "); onClick { model.go(Screen.Title(item.id)); true } },
 ) {
     Poster(item.title.poster, item.title.name, Modifier.fillMaxWidth().aspectRatio(2 / 3f).clip(RoundedCornerShape(7.dp)))
     if (label != null) Text(label, Modifier.padding(top = 5.dp), style = Type.strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -145,7 +148,7 @@ fun SettingsScreen(model: TicketModel) = Column(Modifier.fillMaxSize()) {
     val any = model.items.orEmpty().values.any { it.entry != null }
     Spacer(Modifier.height(8.dp))
     SettingsRow("Export", if (any) "Save everything you've tracked to a file" else "Nothing to export yet", any && !model.filing) {
-        export.launch("ticket-${LocalDate.now()}.json")
+        export.launch("stub-${LocalDate.now()}.json")
     }
     // Any type: some file apps don't recognise .json and would grey it out.
     SettingsRow("Import", "Add what's in a file you exported. Nothing here is removed.", !model.filing) { import.launch(arrayOf("*/*")) }

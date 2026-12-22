@@ -46,7 +46,8 @@ Settings holds only export, import and the TMDB credit.
 - The description shows until a title is started, then "Last watched" takes over.
 - A watched date shows only for a mark made on its own, on a title already in the app. Marking many at once, or
   marking while adding, is catching up on the past, and today's date would be false. The app never asks for a date.
-- Rating is never forced and never interrupts.
+- Rating is never forced and never interrupts. Finishing a show offers Rate next to Undo, and Finished shows the
+  rating under a poster that has one.
 - Everything already added works offline.
 
 ## Naming and numbering

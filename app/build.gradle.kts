@@ -8,8 +8,10 @@ plugins {
     alias(libs.plugins.room)
 }
 
-val tmdbKey: String = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
-    .asText.map { Properties().apply { load(it.reader()) }.getProperty("tmdb.key", "") }.getOrElse("")
+val local: Properties = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText.map { Properties().apply { load(it.reader()) } }.getOrElse(Properties())
+val tmdbKey: String = local.getProperty("tmdb.key", "")
+val releaseStore: String? = local.getProperty("release.store")
 
 android {
     namespace = "com.melihgurlek.ticket"
@@ -18,13 +20,23 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.melihgurlek.ticket"
+        applicationId = "com.melihgurlek.stub"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // Ships inside the APK. Fine for personal use, not for a public release.
         buildConfigField("String", "TMDB_KEY", "\"$tmdbKey\"")
+    }
+
+    // The key and its password stay outside git. Losing them means a new install, so they are backed up elsewhere.
+    signingConfigs {
+        if (releaseStore != null) create("release") {
+            storeFile = file(releaseStore)
+            storePassword = local.getProperty("release.password")
+            keyAlias = "stub"
+            keyPassword = local.getProperty("release.password")
+        }
     }
 
     buildTypes {
@@ -39,8 +51,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Personal sideloading until there is a real release key.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

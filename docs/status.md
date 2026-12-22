@@ -30,7 +30,7 @@
 - [x] Run it once end to end; it's a draft until then
 - [x] Install the latest build on the phone
 - [x] Melih: accept the USB debugging prompt
-- [ ] Melih: use the app for a few days, and settle the name (it's called "Ticket" for now)
+- [ ] Melih: use the app for a few days, and settle the name (settled: Stub)
 
 **Phase 3, Library and title page**
 - [x] Library grid with states and filter
@@ -49,9 +49,12 @@
 - [x] Release dates for movies and unstarted shows
 - [x] Short description and watched dates on the title page
 - [ ] Check that Google backup has run for Ticket on the phone
-- [ ] Motion, haptics, dark/light, large text, TalkBack
+- [x] Large text and TalkBack labels
+- [ ] Listen to it once with TalkBack on
 - [x] Speed check with 300+ titles: nothing to fix
-- [ ] Release key, together with the final name
+- [x] Release key, together with the final name: Stub
+- [ ] Melih: move the data from Ticket to Stub on the phone, then uninstall Ticket
+- [ ] Melih: keep a copy of the release key and its password somewhere safe
 
 ## Log
 
@@ -172,3 +175,13 @@
   title fetched again. Tested from a version 1 database, and by upgrading the phone's own build on the emulator.
 - Decided: no automatic backup to a folder. Google backup is on and Ticket is in its queue, which covers a lost phone; a
   folder on the phone wouldn't. It hadn't run for Ticket yet on this day.
+
+### 2026-12-22, Stub
+- Decided: the app is called Stub, `com.melihgurlek.stub`. It installs beside the old one, so data moves by export and import.
+  The code keeps its `ticket` package, and export files keep `"app": "ticket"`, so older files still import.
+- Release key: `~/.android/stub-release.jks`, password in `local.properties` as `release.password`. Neither is in git.
+- New icon: the torn stub on amber, also as a themed icon. Drawn in four versions; the two-part ones were mush at 48 px.
+- Ratings stay. Finishing a show from Continue offers Rate next to Undo; Finished shows the rating under the poster.
+- Double text size checked on Continue, title page, Library and Settings. Undo stays longer for people who ask Android for more time.
+  TalkBack labels were only checked as text, not by ear.
+- Decided: no work on motion or a light theme. The tear is the one animation that matters, and colour comes from the poster.

@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -127,9 +128,10 @@ private fun SeasonHead(model: TicketModel, item: Item, season: Int, episodes: Li
     val rest = last?.let(p::upTo).orEmpty()
     val seen = episodes.count { it.id in p.watched }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        // The button goes to its own line when the text is large.
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f, fill = false).then(if (open == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onFold)
+                Modifier.then(if (open == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onFold)
                     .semantics { contentDescription = if (open) "Hide $seen watched" else "Show $seen watched" })
                     .heightIn(min = 48.dp).padding(horizontal = 8.dp),
                 Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
@@ -197,10 +199,11 @@ private fun Overview(text: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Stars(model: TicketModel, item: Item) = Row(Modifier.padding(top = 4.dp).offset(x = (-6).dp)) {
+private fun Stars(model: TicketModel, item: Item) = Row(Modifier.padding(top = 4.dp).offset(x = (-8).dp).widthIn(max = 240.dp)) {
     val rating = item.entry?.rating ?: 0
     for (i in 1..5) Box(
-        Modifier.size(38.dp, 48.dp).clickable(role = Role.Button) { model.rate(item, i) }.semantics { contentDescription = "Rate $i of 5" },
+        Modifier.weight(1f).height(48.dp).clickable(role = Role.Button) { model.rate(item, i) }
+            .semantics { contentDescription = "Rate $i of 5"; if (i == rating) stateDescription = "Your rating. Tap to clear" },
         contentAlignment = Alignment.Center,
     ) { Icon(Icons.star, null, Modifier.alpha(if (i <= rating) 1f else .35f)) }
 }

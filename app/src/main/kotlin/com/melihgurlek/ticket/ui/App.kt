@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -78,7 +79,7 @@ fun App(model: TicketModel) = TicketTheme {
 
 @Composable
 private fun NavBar(model: TicketModel) = Row(
-    Modifier.fillMaxWidth().height(64.dp).padding(start = 14.dp, end = 12.dp),
+    Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 14.dp, end = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     for ((to, name) in listOf(Screen.Continue to "Continue", Screen.Library to "Library")) {
@@ -97,7 +98,13 @@ private fun SnackBar(model: TicketModel, modifier: Modifier) {
     val snack = model.snack
     var last by remember { mutableStateOf(snack) }
     if (snack != null) last = snack
-    LaunchedEffect(snack) { if (snack != null) { delay(6000); model.dismiss(snack) } }
+    val access = LocalAccessibilityManager.current
+    LaunchedEffect(snack) {
+        if (snack == null) return@LaunchedEffect
+        // Longer for someone who has asked Android for more time.
+        delay(access?.calculateRecommendedTimeoutMillis(6000, containsText = true, containsControls = snack.undo != null) ?: 6000)
+        model.dismiss(snack)
+    }
     AnimatedVisibility(snack != null, modifier, slideInVertically { it * 2 } + fadeIn(), slideOutVertically { it * 2 } + fadeOut()) {
         val s = last ?: return@AnimatedVisibility
         Row(
@@ -107,13 +114,17 @@ private fun SnackBar(model: TicketModel, modifier: Modifier) {
         ) {
             Text(s.text, Modifier.weight(1f).padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = Ink,
                 style = Type.strong, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (s.undo != null) Box(
-                Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { model.undo(s) }.padding(horizontal = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text("Undo", color = Ink, style = Type.strong.copy(fontWeight = FontWeight.W800)) }
+            if (s.rate != null) SnackButton("Rate") { model.openToRate(s) }
+            if (s.undo != null) SnackButton("Undo") { model.undo(s) }
         }
     }
 }
+
+@Composable
+private fun SnackButton(name: String, onClick: () -> Unit) = Box(
+    Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
+    contentAlignment = Alignment.Center,
+) { Text(name, color = Ink, style = Type.strong.copy(fontWeight = FontWeight.W800)) }
 
 @Composable
 fun IconAction(icon: ImageVector, name: String, onClick: () -> Unit) =

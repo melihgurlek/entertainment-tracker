@@ -198,8 +198,8 @@ class RepositoryTest {
 
     @Test fun `files that can't be used are refused`() {
         fun why(text: String) = assertThrows(BadBackup::class.java) { Backup.decode(text) }.message!!
-        assertTrue("isn't a Ticket export" in why("hello"))
-        assertTrue("isn't a Ticket export" in why("""{"titles":[]}"""))
+        assertTrue("isn't a Stub export" in why("hello"))
+        assertTrue("isn't a Stub export" in why("""{"titles":[]}"""))
         assertTrue("newer version" in why("""{"app":"ticket","version":2,"things":[]}"""))
         assertTrue("damaged" in why("""{"app":"ticket","version":1,"exportedOn":"x","titles":[{"source":"tmdb"}]}"""))
     }

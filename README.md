@@ -1,4 +1,4 @@
-# Entertainment tracker (working name)
+# Stub
 
 Android app for keeping track of movies, TV shows and anime. Local-first, no account, no feed.
 Open it, see what you're watching, mark the next episode with one tap.
