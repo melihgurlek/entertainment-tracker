@@ -6,6 +6,11 @@ quiet. The working reference is `docs/mockups/one-ticket.html`.
 - **Stub:** the only thing that marks the next episode, on Continue and on the title page; movies get the
   same one. Paper colour, big label ("Episode 29"), episode name under it, round check button. Bitten top
   corners and a perforated edge. It falls for 480 ms, with a haptic tick, and the next one is already there.
+- **Seasons:** a row of tabs like Library's, never a dropdown; it was missed on the phone. Shows numbered straight
+  through use ranges ("62 to 77"). Under it, one row only: how much is watched (tap to fold those episodes) and
+  a plain text button for the rest. The hint about tapping an episode shows only until the first mark.
+- **Library:** what is shown ("Everything", "Anime") is the page title and a picker, above the tabs because it
+  applies to all of them. Movies have no Watching tab.
 - **Colour:** taken from the poster. Its strongest hue at 19% lightness and at most 27% saturation fills the
   screen, with white text; the paper is the same hue at 94%. Library, Search and Settings are neutral
   `#20272B` with paper `#EDF0F1`. There is no light theme and no accent colour.

@@ -36,6 +36,8 @@ class Progress(
 
     /** The first released episode after the furthest watched one, so an unmarked old one is no setback. */
     val next: Episode? = regular.drop(furthest + 1).firstOrNull { it.isOut(today) }
+    /** When caught up: the day the next episode comes out, if there is one with a date. */
+    val returns: LocalDate? = if (next != null) null else regular.drop(furthest + 1).mapNotNull { it.airDate }.filter { it > today }.minOrNull()
     val watchedCount = regular.count { it.id in watched }
     val outCount = regular.count { it.isOut(today) }
     val finished = next == null && ended && watchedCount > 0 && regular.all { it.isOut(today) || it.airDate == null }
@@ -56,6 +58,16 @@ class Progress(
         if (season == 0) return "Specials"
         val eps = seasons[season].orEmpty()
         return if (continuous && eps.isNotEmpty()) "$name, ${eps.first().number} to ${eps.last().number}" else name
+    }
+
+    /** Short enough for a row of tabs. */
+    fun seasonTab(season: Int): String {
+        val eps = seasons[season].orEmpty()
+        return when {
+            season == 0 -> "Specials"
+            continuous && eps.isNotEmpty() -> "${eps.first().number} to ${eps.last().number}"
+            else -> "Season $season"
+        }
     }
 
     /** At or before the furthest watched episode, whether or not it was watched itself. */

@@ -1,7 +1,9 @@
 package com.melihgurlek.ticket.ui
 
 import android.app.Application
+import android.content.ContentResolver
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +22,16 @@ import com.melihgurlek.ticket.core.Listing
 import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.core.Tint
 import com.melihgurlek.ticket.core.continueKey
+import com.melihgurlek.ticket.core.matchOf
+import com.melihgurlek.ticket.data.BadBackup
+import com.melihgurlek.ticket.data.Backup
+import com.melihgurlek.ticket.data.Gone
 import com.melihgurlek.ticket.data.Item
 import com.melihgurlek.ticket.data.SearchResult
+import com.melihgurlek.ticket.data.SourceDown
 import com.melihgurlek.ticket.data.Tmdb
 import com.melihgurlek.ticket.data.Undo
+import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
@@ -50,7 +58,7 @@ data class Snack(val text: String, val undo: Undo?, val stamp: Long = System.nan
 sealed interface Found {
     data object Idle : Found
     data object Looking : Found
-    data object Failed : Found
+    data class Failed(val offline: Boolean) : Found
     data class Results(val list: List<SearchResult>) : Found
 }
 
@@ -60,6 +68,8 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as TicketApp).repository
     private val today = MutableStateFlow(LocalDate.now())
     private val writes = Mutex()
+    private val refreshing = Mutex()
+    private var refreshFailed = false
 
     /** Null until the first read from the database. */
     var items by mutableStateOf<Map<Long, Item>?>(null); private set
@@ -102,20 +112,28 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         val newDay = day != today.value
         today.value = day
         if (items != null && (newDay || System.currentTimeMillis() - sortedAt > 30 * 60_000)) sort()
-        if (newDay) viewModelScope.launch { refreshOld() }
+        if (newDay || refreshFailed) viewModelScope.launch { refreshOld() }
     }
 
-    /** Shows in progress daily, the rest every 60 days; TMDB doesn't allow copies older than 6 months. */
-    private suspend fun refreshOld() {
+    /** Shows in progress daily, finished ones weekly in case a new season is announced, the rest every 60 days; TMDB doesn't allow copies older than 6 months. */
+    private suspend fun refreshOld() = refreshing.withLock {
+        refreshFailed = false
         val now = System.currentTimeMillis()
         repo.items(today).first().values.filter { it.entry != null }.forEach {
-            val days = if (it.shelf == Shelf.WATCHING) 1 else 60
+            val days = when {
+                it.shelf == Shelf.WATCHING -> 1
+                it.shelf == Shelf.FINISHED && !it.isMovie -> 7
+                else -> 60
+            }
             if (now - it.title.fetchedAt > days * 86_400_000L) try {
                 repo.refresh(it.title)
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: IOException) {
+                refreshFailed = true // Offline: what is saved keeps working, and coming back to the app tries again.
+                return@withLock
             } catch (_: Exception) {
-                return // Offline: what is saved keeps working, and the next start tries again.
+                // Only this title: TMDB dropped it, or sent something odd. The others still need theirs.
             }
         }
     }
@@ -224,11 +242,16 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
                 Found.Results(repo.search(q))
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                Found.Failed
+            } catch (e: Exception) {
+                Found.Failed(offline(e))
             }
         }
     }
+
+    /** The user's own titles that match what's typed. */
+    fun mine(): List<Item> = items.orEmpty().values.filter { it.entry != null }
+        .mapNotNull { item -> matchOf(item.title.name, query)?.let { item to it } }
+        .sortedWith(compareBy<Pair<Item, Int>> { it.second }.thenByDescending { it.first.entry!!.activeAt }).map { it.first }
 
     fun itemOf(r: SearchResult) = items.orEmpty().values.find { it.title.kind == r.kind && it.title.sourceId == r.sourceId }
 
@@ -246,12 +269,53 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
                 then(id)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                snack = Snack("Couldn't load ${r.name}. Check your connection.", null)
+            } catch (e: Exception) {
+                val why = if (e is Gone) "TMDB no longer has it." else if (offline(e)) "Check your connection." else "TMDB isn't answering right now."
+                snack = Snack("Couldn't load ${r.name}. $why", null)
             } finally {
                 busyResult = null
             }
         }
+    }
+
+    private fun offline(e: Exception) = e is IOException && e !is SourceDown
+
+    // Export and import
+
+    var filing by mutableStateOf(false); private set
+
+    fun export(to: Uri) = file("Couldn't save the file. Nothing was exported.") { files ->
+        val backup = repo.export(LocalDate.now())
+        // "wt" empties a file that is being replaced, so nothing of a longer old one is left at the end.
+        val out = files.openOutputStream(to, "wt") ?: throw IOException()
+        out.use { it.write(backup.encode().toByteArray()) }
+        "Exported ${titles(backup)}"
+    }
+
+    fun import(from: Uri) = file("Couldn't read that file. Nothing was imported.") { files ->
+        val text = (files.openInputStream(from) ?: throw IOException()).use { it.readBytes().decodeToString() }
+        val backup = Backup.decode(text)
+        writes.withLock { repo.import(backup) }
+        "Imported ${titles(backup)}"
+    }.invokeOnCompletion { viewModelScope.launch { refreshOld() } }
+
+    private fun titles(b: Backup) = if (b.titles.size == 1) "1 title" else "${b.titles.size} titles"
+
+    private fun file(failed: String, work: suspend (ContentResolver) -> String): Job = viewModelScope.launch {
+        if (filing) return@launch
+        filing = true
+        val text = try {
+            withContext(Dispatchers.IO) { work(getApplication<Application>().contentResolver) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: BadBackup) {
+            e.message!!
+        } catch (_: Exception) {
+            failed
+        } finally {
+            filing = false
+        }
+        snack = Snack(text, null)
     }
 
     // Colour

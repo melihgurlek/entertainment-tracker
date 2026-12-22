@@ -21,6 +21,12 @@ data class SearchResult(val kind: Kind, val sourceId: Int, val name: String, val
 
 data class Details(val title: TitleEntity, val seasons: List<SeasonEntity>, val episodes: List<EpisodeEntity>)
 
+/** TMDB was reached, but couldn't answer. */
+class SourceDown(code: Int) : IOException("TMDB answered $code")
+
+/** TMDB no longer has this title. */
+class Gone : Exception()
+
 /** What the app needs from a source of titles. */
 interface Source {
     suspend fun search(query: String): List<SearchResult>
@@ -93,7 +99,8 @@ class Tmdb(private val http: OkHttpClient, private val key: String) : Source {
         // The long token goes in a header, the short key in the address.
         if (key.length > 40) request.header("Authorization", "Bearer $key") else url.addQueryParameter("api_key", key)
         http.newCall(request.url(url.build()).build()).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("TMDB answered ${r.code}")
+            if (r.code == 404) throw Gone()
+            if (!r.isSuccessful) throw SourceDown(r.code)
             Json.parseToJsonElement(r.body.string()).jsonObject
         }
     }

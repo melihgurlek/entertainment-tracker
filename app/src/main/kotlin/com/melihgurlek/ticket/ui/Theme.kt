@@ -76,7 +76,7 @@ object Icons {
     val check = icon("M5 14l5.5 5.5L21 7.5" to 2.7f)
     val more = icon("M13 6v.01M13 13v.01M13 20v.01" to 4f)
     val down = icon("M7 10l6 6 6-6" to 2.7f)
-    val settings = icon("M4 8h3M13 8h9M4 18h9M19 18h3" to 2.7f, circle(10f, 8f, 3f) to 2.7f, circle(16f, 18f, 3f) to 2.7f)
+    val settings = icon("M11.0 5.7L11.4 2.5L14.6 2.5L15.0 5.7L16.8 6.4L19.3 4.5L21.5 6.7L19.6 9.2L20.3 11.0L23.5 11.4L23.5 14.6L20.3 15.0L19.6 16.8L21.5 19.3L19.3 21.5L16.8 19.6L15.0 20.3L14.6 23.5L11.4 23.5L11.0 20.3L9.2 19.6L6.7 21.5L4.5 19.3L6.4 16.8L5.7 15.0L2.5 14.6L2.5 11.4L5.7 11.0L6.4 9.2L4.5 6.7L6.7 4.5L9.2 6.4z" to 2.3f, circle(13f, 13f, 3.2f) to 2.3f)
     val star = ImageVector.Builder(defaultWidth = 26.dp, defaultHeight = 26.dp, viewportWidth = 26f, viewportHeight = 26f).apply {
         addPath(addPathNodes("M13 2.5l3.2 6.9 7.5.9-5.5 5.2 1.4 7.4L13 19.2l-6.6 3.7 1.4-7.4L2.3 10.3l7.5-.9z"), fill = SolidColor(Color.White))
     }.build()

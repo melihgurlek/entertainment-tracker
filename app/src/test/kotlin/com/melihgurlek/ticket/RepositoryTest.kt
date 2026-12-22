@@ -23,13 +23,14 @@ class RepositoryTest {
     private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), Db::class.java)
         .allowMainThreadQueries().build()
     private var count = 1200
+    private var firstId = 100
     private val source = object : Source {
         override suspend fun search(query: String) = emptyList<SearchResult>()
         override suspend fun details(kind: Kind, sourceId: Int) = Details(
             TitleEntity(source = "tmdb", kind = kind, sourceId = sourceId, isAnime = false, name = "T$count", year = 2020,
                 poster = null, ended = false, runtime = null, fetchedAt = 1),
             if (kind == Kind.MOVIE) emptyList() else listOf(SeasonEntity(0, 1, "Season 1")),
-            if (kind == Kind.MOVIE) emptyList() else (1..count).map { EpisodeEntity(0, 100 + it, 1, it, "e$it", LocalDate.of(2020, 1, 1)) },
+            if (kind == Kind.MOVIE) emptyList() else (1..count).map { EpisodeEntity(0, firstId + it, 1, it, "e$it", LocalDate.of(2020, 1, 1)) },
         )
     }
     private var clock = 1000L
@@ -104,5 +105,62 @@ class RepositoryTest {
         val left = repo.items(flowOf(LocalDate.of(2026, 1, 1))).first()
         assertTrue(kept in left)
         assertFalse(looked in left)
+    }
+
+    @Test fun `new episode ids from TMDB don't lose what was watched`() = runBlocking {
+        val id = repo.open(Kind.SHOW, 7)
+        repo.watch(item(id), item(id).progress.regular.take(3))
+        firstId = 90_000
+        repo.refresh(item(id).title)
+        assertEquals(3, item(id).progress.watchedCount)
+        assertEquals(4, item(id).progress.next!!.number)
+    }
+
+    @Test fun `export and import bring everything back on an empty phone`() = runBlocking {
+        val show = repo.open(Kind.SHOW, 7)
+        repo.watch(item(show), item(show).progress.regular.take(700))
+        repo.rate(show, 4)
+        repo.note(show, "güzel")
+        val movie = repo.open(Kind.MOVIE, 7)
+        repo.watchMovie(item(movie))
+        repo.open(Kind.SHOW, 8) // Only looked at.
+        val text = repo.export(LocalDate.of(2026, 1, 1)).encode()
+
+        db.clearAllTables()
+        repo.import(Backup.decode(text))
+        assertEquals(text, repo.export(LocalDate.of(2026, 1, 1)).encode())
+        val back = repo.items(flowOf(LocalDate.of(2026, 1, 1))).first().values
+        assertEquals(2, back.size)
+        val s = back.first { !it.isMovie }
+        assertEquals(701, s.progress.next!!.number)
+        assertEquals("güzel", s.entry!!.note)
+        assertTrue(back.first { it.isMovie }.movieWatched)
+    }
+
+    @Test fun `import adds to what is here and removes nothing`() = runBlocking {
+        val id = repo.open(Kind.SHOW, 7)
+        repo.watch(item(id), item(id).progress.regular.take(3))
+        repo.rate(id, 2)
+        repo.note(id, "old")
+        val old = repo.export(LocalDate.of(2026, 1, 1))
+        repo.unwatch(item(id), item(id).progress.regular.take(1))
+        repo.watch(item(id), item(id).progress.regular.subList(3, 5))
+        repo.rate(id, 5)
+        repo.note(id, null)
+        repo.move(id, Listing.DROPPED)
+        repo.import(old)
+        repo.import(old)
+        assertEquals(5, item(id).progress.watchedCount)
+        assertEquals(Shelf.DROPPED, item(id).shelf)
+        assertEquals(5, item(id).entry!!.rating)
+        assertEquals("old", item(id).entry!!.note)
+    }
+
+    @Test fun `files that can't be used are refused`() {
+        fun why(text: String) = assertThrows(BadBackup::class.java) { Backup.decode(text) }.message!!
+        assertTrue("isn't a Ticket export" in why("hello"))
+        assertTrue("isn't a Ticket export" in why("""{"titles":[]}"""))
+        assertTrue("newer version" in why("""{"app":"ticket","version":2,"things":[]}"""))
+        assertTrue("damaged" in why("""{"app":"ticket","version":1,"exportedOn":"x","titles":[{"source":"tmdb"}]}"""))
     }
 }

@@ -13,7 +13,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -22,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -35,11 +35,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -121,25 +121,17 @@ fun IconAction(icon: ImageVector, name: String, onClick: () -> Unit) =
 
 /** A line of text that opens a short list. */
 @Composable
-fun <T> Picker(value: String, options: List<Pair<T, String>>, onPick: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> Picker(value: String, options: List<Pair<T, String>>, onPick: (T) -> Unit, modifier: Modifier = Modifier, style: TextStyle = Type.strong) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         Row(
             Modifier.heightIn(min = 48.dp).clickable(role = Role.DropdownList) { open = true }.padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(value, Modifier.weight(1f, fill = false), style = Type.strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, Modifier.weight(1f, fill = false), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.down, null, Modifier.padding(start = 4.dp).size(18.dp))
         }
-        val scroll = rememberScrollState()
-        LaunchedEffect(open) {
-            // Open at the current choice; One Piece has 23 seasons.
-            if (open) {
-                val end = snapshotFlow { scroll.maxValue }.first { it in 1 until Int.MAX_VALUE }
-                scroll.scrollTo(end * options.indexOfFirst { it.second == value }.coerceAtLeast(0) / options.lastIndex.coerceAtLeast(1))
-            }
-        }
-        DropdownMenu(open, { open = false }, scrollState = scroll, containerColor = Color.White) {
+        DropdownMenu(open, { open = false }, containerColor = Color.White) {
             options.forEach { (key, name) ->
                 DropdownMenuItem({ Text(name, color = Ink) }, { open = false; onPick(key) })
             }
@@ -151,7 +143,11 @@ class SheetContent(val title: String, val actions: List<Pair<String, () -> Unit>
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Sheet(content: SheetContent, onClose: () -> Unit) = ModalBottomSheet(onClose, containerColor = Color.White, dragHandle = null) {
+fun Sheet(content: SheetContent, onClose: () -> Unit) = ModalBottomSheet(
+    onClose, containerColor = Color.White, dragHandle = null,
+    // The status bar stays over the dark screen, the navigation bar over the white sheet.
+    properties = ModalBottomSheetProperties(isAppearanceLightStatusBars = false, isAppearanceLightNavigationBars = true),
+) {
     Column(Modifier.padding(top = 18.dp, bottom = 12.dp)) {
         Text(content.title, Modifier.padding(horizontal = 24.dp, vertical = 6.dp), color = Ink, style = Type.strong.copy(fontWeight = FontWeight.W700))
         content.actions.forEach { (name, run) ->

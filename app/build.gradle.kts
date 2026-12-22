@@ -3,7 +3,9 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 val tmdbKey: String = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
@@ -54,6 +56,9 @@ android {
 
     testOptions.unitTests.isIncludeAndroidResources = true
 }
+
+// Kept in git: a later database change needs the old shape to migrate from.
+room { schemaDirectory("$projectDir/schemas") }
 
 dependencies {
     implementation(project(":core"))

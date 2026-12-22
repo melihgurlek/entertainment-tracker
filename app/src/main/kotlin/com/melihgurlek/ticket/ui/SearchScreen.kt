@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melihgurlek.ticket.core.Kind
 import com.melihgurlek.ticket.core.Shelf
+import com.melihgurlek.ticket.data.Item
 import com.melihgurlek.ticket.data.SearchResult
 
 @Composable
@@ -47,25 +49,66 @@ fun SearchScreen(model: TicketModel) {
             keyboardActions = KeyboardActions { model.look(); keyboard?.hide() },
             decorationBox = { field ->
                 Box(Modifier.heightIn(min = 56.dp).background(Neutral.paper, RoundedCornerShape(12.dp)).padding(horizontal = 18.dp), Alignment.CenterStart) {
-                    if (model.query.isEmpty()) Text("Movies, shows and anime", color = Ink.copy(alpha = .7f), fontSize = 18.sp)
+                    if (model.query.isEmpty()) Text("Your titles, or something new", color = Ink.copy(alpha = .7f), fontSize = 18.sp)
                     field()
                 }
             },
         )
-        when (val f = model.found) {
-            Found.Idle -> {}
-            Found.Looking -> Text("Searching", Modifier.padding(20.dp).alpha(.78f))
-            Found.Failed -> Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
-                Text("Search needs a connection. Everything you've added still works.")
-                PaperButton("Try again") { model.look() }
+        val mine = remember(model.items, model.query) { model.mine() }
+        val f = model.found
+        // Titles already shown above aren't repeated.
+        val rest = (f as? Found.Results)?.list.orEmpty().filter { r -> mine.none { it.title.kind == r.kind && it.title.sourceId == r.sourceId } }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
+            if (mine.isNotEmpty()) {
+                item(key = "mine") { Heading("In your library") }
+                items(mine, key = { "mine${it.id}" }) { Mine(it) { keyboard?.hide(); model.go(Screen.Title(it.id)) } }
             }
-            is Found.Results ->
-                if (f.list.isEmpty()) Text("No match. Check the spelling or try the original title.", Modifier.padding(20.dp))
-                else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
-                    items(f.list, key = { "${it.kind}${it.sourceId}" }) { Result(model, it) { keyboard?.hide() } }
+            when (f) {
+                Found.Idle -> {}
+                Found.Looking -> item(key = "state") { Text("Searching", Modifier.padding(20.dp).alpha(.78f)) }
+                is Found.Failed -> item(key = "state") {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
+                        Text(if (f.offline) "Finding new titles needs a connection. Everything you've added still works."
+                            else "TMDB isn't answering right now. Everything you've added still works.")
+                        PaperButton("Try again") { model.look() }
+                    }
                 }
+                is Found.Results -> {
+                    if (f.list.isEmpty() && mine.isEmpty()) item(key = "state") { Text("No match. Check the spelling or try the original title.", Modifier.padding(20.dp)) }
+                    if (mine.isNotEmpty() && rest.isNotEmpty()) item(key = "rest") { Heading("Everything else") }
+                    items(rest, key = { "${it.kind}${it.sourceId}" }) { Result(model, it) { keyboard?.hide() } }
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun Heading(text: String) = Text(text, Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 5.dp).semantics { heading() }, style = Type.strong)
+
+@Composable
+private fun Mine(item: Item, onOpen: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 20.dp, vertical = 7.dp),
+    horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+) {
+    // The size Library uses, so it's there offline.
+    Poster(item.title.poster, item.title.name, Modifier.size(56.dp, 84.dp).clip(RoundedCornerShape(5.dp)), showName = false)
+    Column(Modifier.weight(1f)) {
+        Text(item.title.name, style = Type.row, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        val next = item.progress.next
+        Text(when (item.shelf) {
+            Shelf.WATCHING -> if (next == null) "Caught up" else "Next: ${item.progress.label(next)}"
+            else -> shelfName(item.shelf)
+        }, Modifier.alpha(.78f))
+    }
+}
+
+private fun shelfName(s: Shelf?) = when (s) {
+    Shelf.WATCHLIST -> "On your watchlist"
+    Shelf.FINISHED -> "Finished"
+    Shelf.DROPPED -> "Dropped"
+    Shelf.WATCHING -> "Watching"
+    null -> ""
 }
 
 @Composable
