@@ -185,3 +185,5 @@
 - Double text size checked on Continue, title page, Library and Settings. Undo stays longer for people who ask Android for more time.
   TalkBack labels were only checked as text, not by ear.
 - Decided: no work on motion or a light theme. The tear is the one animation that matters, and colour comes from the poster.
+- Done: README with a recording of the tear, and the repository made public. The history and pull requests were searched for keys
+  first; none were found. No APK is published, because the TMDB key is inside it.
