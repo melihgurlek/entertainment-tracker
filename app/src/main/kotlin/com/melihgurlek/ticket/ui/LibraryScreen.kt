@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
@@ -24,14 +26,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.melihgurlek.ticket.core.Shelf
+import com.melihgurlek.ticket.core.continueKey
+import com.melihgurlek.ticket.core.dayLabel
 import com.melihgurlek.ticket.data.Item
 import java.time.LocalDate
+import java.time.ZoneId
 
 private enum class Filter(val label: String, val match: (Item) -> Boolean) {
     ALL("Everything", { true }),
@@ -62,15 +69,36 @@ fun LibraryScreen(model: TicketModel) {
             GridCells.Adaptive(100.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            items(list, key = { it.id }) { item ->
-                Column(Modifier.animateItem().clickable { model.go(Screen.Title(item.id)) }.semantics(mergeDescendants = true) { contentDescription = item.title.name }) {
-                    Poster(item.title.poster, item.title.name, Modifier.fillMaxWidth().aspectRatio(2 / 3f).clip(RoundedCornerShape(7.dp)))
-                    if (shelf == Shelf.WATCHING) Text(item.progress.next?.let(item.progress::label) ?: "Caught up", Modifier.padding(top = 5.dp),
-                        style = Type.strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+            if (shelf != Shelf.WATCHING) items(list, key = { it.id }) { Cover(model, it) }
+            else for ((name, group) in watchingGroups(list)) {
+                if (group.isEmpty()) continue
+                item(key = name, span = { GridItemSpan(maxLineSpan) }) { Text(name, Modifier.padding(top = 6.dp).semantics { heading() }, style = Type.row) }
+                items(group, key = { it.id }) { Cover(model, it, it.progress.returns?.let { day -> dayLabel(day, it.progress.today) }) }
             }
         }
     }
+}
+
+/** The group says where a show stands, so posters only need a label for the day a show returns. */
+private fun watchingGroups(list: List<Item>): List<Pair<String, List<Item>>> {
+    val zone = ZoneId.systemDefault()
+    val (ready, caughtUp) = list.partition { it.waiting }
+    val (dated, undated) = caughtUp.partition { it.progress.returns != null }
+    return listOf(
+        // The same order as Continue.
+        "Ready to watch" to ready.sortedByDescending { continueKey(it.entry!!.activeAt, it.progress.next, zone) },
+        "Coming up" to dated.sortedBy { it.progress.returns },
+        "No date yet" to undated,
+    )
+}
+
+@Composable
+private fun LazyGridItemScope.Cover(model: TicketModel, item: Item, label: String? = null) = Column(
+    Modifier.animateItem().clickable { model.go(Screen.Title(item.id)) }
+        .clearAndSetSemantics { contentDescription = listOfNotNull(item.title.name, label).joinToString(", "); onClick { model.go(Screen.Title(item.id)); true } },
+) {
+    Poster(item.title.poster, item.title.name, Modifier.fillMaxWidth().aspectRatio(2 / 3f).clip(RoundedCornerShape(7.dp)))
+    if (label != null) Text(label, Modifier.padding(top = 5.dp), style = Type.strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** One of a row of choices, underlined when it's the one shown. */

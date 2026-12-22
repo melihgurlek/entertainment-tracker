@@ -115,12 +115,16 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         if (newDay || refreshFailed) viewModelScope.launch { refreshOld() }
     }
 
-    /** Shows in progress daily, the rest every 60 days; TMDB doesn't allow copies older than 6 months. */
+    /** Shows in progress daily, finished ones weekly in case a new season is announced, the rest every 60 days; TMDB doesn't allow copies older than 6 months. */
     private suspend fun refreshOld() = refreshing.withLock {
         refreshFailed = false
         val now = System.currentTimeMillis()
         repo.items(today).first().values.filter { it.entry != null }.forEach {
-            val days = if (it.shelf == Shelf.WATCHING) 1 else 60
+            val days = when {
+                it.shelf == Shelf.WATCHING -> 1
+                it.shelf == Shelf.FINISHED && !it.isMovie -> 7
+                else -> 60
+            }
             if (now - it.title.fetchedAt > days * 86_400_000L) try {
                 repo.refresh(it.title)
             } catch (e: CancellationException) {

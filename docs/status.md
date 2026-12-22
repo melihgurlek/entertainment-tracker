@@ -34,6 +34,7 @@
 
 **Phase 3, Library and title page**
 - [x] Library grid with states and filter
+- [x] Group Watching by what can be watched, instead of a label on every poster (Melih)
 - [x] Find your own titles by name, gear icon for Settings (Melih, from using it)
 - [x] Title page: seasons, "watched up to here", rating, note
 - [x] Make other seasons and marking many episodes obvious (Melih, from using it)
@@ -128,3 +129,6 @@
 - Melih: the settings icon looked like a filter, Library had no search, and Drop was hard to find. Now a gear; the one
   search box shows your own titles first, offline too, rather than a second box in Library; the empty Dropped tab
   says where Drop is.
+- Melih: the labels under Library posters were noise and the order looked random (it was last touched, which nobody can
+  see). Now three groups carry the status, and only a coming date is written under a poster.
+- Finished shows now refresh weekly instead of every 60 days, so a revived show comes back within a week.

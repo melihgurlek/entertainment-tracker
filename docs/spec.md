@@ -10,7 +10,8 @@ Two tabs, plus search and a title page.
    to tear it off and mark the episode, with undo. Swipe, or tap a small poster, to switch show. The app
    opens here, or on Library when nothing is in progress.
 2. **Library:** poster grid with Watching / Watchlist / Finished / Dropped, and one filter: all, movies,
-   shows, anime. Watching shows the next episode under each poster, or "Caught up".
+   shows, anime. Watching is in three groups: Ready to watch (Continue's order), Coming up (soonest first,
+   with the day), and No date yet. The other tabs put the latest first. No episode labels.
 3. **Search:** one box for everything. Your own titles come first, offline too, then TMDB. A result has one button, Add. Open it to mark episodes or a
    movie watched.
 4. **Title page:** poster, short facts, the same stub, every season as a tab, episodes, one button
@@ -71,5 +72,5 @@ TMDB is the only source. Data lives in Room on the phone.
 refresh never deletes them. If TMDB gives an episode a new id, its watch follows by season and number. `source` and `kind` are the only allowance for books. `isAnime` is the
 Animation genre plus Japanese origin.
 
-TMDB's terms forbid caching for more than 6 months: running shows refresh weekly, everything else
+TMDB's terms forbid caching for more than 6 months: shows in Watching refresh daily and finished shows weekly, when the app is opened; everything else
 well before that limit. The TMDB credit is required.
