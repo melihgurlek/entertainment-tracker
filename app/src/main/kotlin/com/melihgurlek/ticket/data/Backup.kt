@@ -30,7 +30,7 @@ data class Backup(val app: String = APP, val version: Int = VERSION, val exporte
             if (head.app != APP) throw BadBackup("That file isn't a Ticket export.")
             if (head.version > VERSION) throw BadBackup("That file is from a newer version of the app.")
             return try {
-                json.decodeFromString(serializer(), text).also { b -> b.titles.forEach { t -> t.episodes.forEach { it.day() } } }
+                json.decodeFromString(serializer(), text).also { b -> b.titles.forEach { t -> t.released.day(); t.episodes.forEach { it.airDate.day() } } }
             } catch (_: IllegalArgumentException) {
                 throw BadBackup("That file is damaged. Nothing was imported.")
             }
@@ -55,6 +55,8 @@ data class SavedTitle(
     val ended: Boolean = false,
     val runtime: Int? = null,
     val fetchedAt: Long = 0,
+    val released: String? = null,
+    val overview: String? = null,
     val listing: Listing,
     val rating: Int? = null,
     val note: String? = null,
@@ -72,8 +74,8 @@ data class SavedWatch(val id: Int, val season: Int, val number: Int, val at: Lon
 data class SavedSeason(val number: Int, val name: String)
 
 @Serializable
-data class SavedEpisode(val id: Int, val season: Int, val number: Int, val name: String = "", val airDate: String? = null) {
-    fun day(): LocalDate? = airDate?.let {
-        try { LocalDate.parse(it) } catch (e: java.time.DateTimeException) { throw IllegalArgumentException(e) }
-    }
+data class SavedEpisode(val id: Int, val season: Int, val number: Int, val name: String = "", val airDate: String? = null)
+
+fun String?.day(): LocalDate? = this?.let {
+    try { LocalDate.parse(it) } catch (e: java.time.DateTimeException) { throw IllegalArgumentException(e) }
 }

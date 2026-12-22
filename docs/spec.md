@@ -40,7 +40,12 @@ Settings holds only export, import and the TMDB credit.
   then says "Mark up to here".
 - Import adds to what is on the phone and never removes anything. Where both have a title, the one used last
   decides its list, rating and note. A file that can't be read changes nothing.
-- Unaired episodes can't be marked watched.
+- Unaired episodes and unreleased movies can't be marked watched. A movie without a date can.
+- Watchlist is grouped like Watching when something in it isn't out yet. What has come out since it was added
+  moves to the front.
+- The description shows until a title is started, then "Last watched" takes over.
+- A watched date shows only for a mark made on its own, on a title already in the app. Marking many at once, or
+  marking while adding, is catching up on the past, and today's date would be false. The app never asks for a date.
 - Rating is never forced and never interrupts.
 - Everything already added works offline.
 
@@ -62,7 +67,7 @@ streaming availability, custom lists, widget, sync, importers, books.
 
 TMDB is the only source. Data lives in Room on the phone.
 
-- `Title`: source, sourceId, kind (movie/show), isAnime, name, year, poster path, status, fetchedAt
+- `Title`: source, sourceId, kind (movie/show), isAnime, name, year, release date, description, poster path, status, fetchedAt
 - `Episode`: titleId, TMDB episode id, season, number, name, airDate
 - `Entry`: titleId, listing (watchlist/watching/dropped), rating?, note?, addedAt, activeAt. Finished and
   caught up are worked out from the watches, never stored.

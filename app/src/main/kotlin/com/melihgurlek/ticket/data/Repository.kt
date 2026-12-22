@@ -7,7 +7,9 @@ import com.melihgurlek.ticket.core.Listing
 import com.melihgurlek.ticket.core.Progress
 import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.core.shelfOf
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -20,12 +22,31 @@ data class Item(
     val entry: EntryEntity?,
     val progress: Progress,
     val movieWatched: Boolean,
+    private val watches: List<WatchEntity> = emptyList(),
 ) {
     val id get() = title.id
     val isMovie get() = title.kind == Kind.MOVIE
     val shelf: Shelf? = entry?.let { shelfOf(title.kind, it.listing, progress, movieWatched) }
     /** Has an episode to watch right now. */
     val waiting get() = shelf == Shelf.WATCHING && progress.next != null
+    /** The day there will be something to watch, when there isn't yet. */
+    val comes: LocalDate? get() {
+        val premiere = title.released?.takeIf { it > progress.today }
+        return if (isMovie) premiere.takeUnless { movieWatched } else progress.returns ?: premiere.takeIf { progress.outCount == 0 }
+    }
+
+    /**
+     * When each episode was watched, or a movie under id 0. Only for marks made one at a time on a title that
+     * was already here: the rest is catching up on what was seen long before, and today's date would be false.
+     */
+    val watchedOn: Map<Int, LocalDate> by lazy {
+        val zone = ZoneId.systemDefault()
+        watches.groupBy { it.watchedAt }.filter { (at, group) -> group.size == 1 && at != entry?.addedAt }
+            .map { (at, group) -> group[0].episodeId to Instant.ofEpochMilli(at).atZone(zone).toLocalDate() }.toMap()
+    }
+
+    /** Null when the latest mark was catching up. */
+    val lastWatched: LocalDate? get() = watches.maxByOrNull { it.watchedAt }?.let { watchedOn[it.episodeId] }
 }
 
 /** Exactly what one action changed, so undoing it leaves everything else alone. */
@@ -43,10 +64,11 @@ class Repository(private val db: Db, private val source: Source, private val now
     fun items(today: Flow<LocalDate>): Flow<Map<Long, Item>> =
         combine(catalogue, dao.entries(), dao.watches(), today) { titles, entries, watches, day ->
             val e = entries.associateBy { it.titleId }
-            val w = watches.groupBy({ it.titleId }, { it.episodeId })
+            val w = watches.groupBy { it.titleId }
             titles.associate { (t, seasons, episodes) ->
-                val seen = w[t.id].orEmpty().toSet()
-                t.id to Item(t, seasons, e[t.id], Progress(episodes, seen, day, t.ended), 0 in seen)
+                val marks = w[t.id].orEmpty()
+                val seen = marks.map { it.episodeId }.toSet()
+                t.id to Item(t, seasons, e[t.id], Progress(episodes, seen, day, t.ended), 0 in seen, marks)
             }
         }.flowOn(Dispatchers.Default)
 
@@ -96,6 +118,7 @@ class Repository(private val db: Db, private val source: Source, private val now
             val e = dao.entry(t.id)!!
             SavedTitle(
                 t.source, t.kind, t.sourceId, t.name, t.year, t.poster, t.isAnime, t.ended, t.runtime, t.fetchedAt,
+                t.released?.toString(), t.overview,
                 e.listing, e.rating, e.note, e.addedAt, e.activeAt,
                 dao.watchesOf(t.id).map { SavedWatch(it.episodeId, it.season, it.number, it.watchedAt) },
                 dao.seasonsOf(t.id).map { SavedSeason(it.number, it.name) },
@@ -112,10 +135,13 @@ class Repository(private val db: Db, private val source: Source, private val now
         b.titles.forEach { s ->
             val id = dao.find(s.source, s.kind, s.sourceId)?.id ?: dao.insert(TitleEntity(
                 source = s.source, kind = s.kind, sourceId = s.sourceId, isAnime = s.isAnime, name = s.name, year = s.year,
-                poster = s.poster, ended = s.ended, runtime = s.runtime, fetchedAt = s.fetchedAt,
+                poster = s.poster, ended = s.ended, runtime = s.runtime,
+                // A file from before these were saved: fetch them.
+                fetchedAt = if (s.released == null && s.overview == null) 0 else s.fetchedAt,
+                released = s.released.day(), overview = s.overview,
             )).also { new ->
                 dao.putSeasons(s.seasons.map { SeasonEntity(new, it.number, it.name) })
-                dao.putEpisodes(s.episodes.map { EpisodeEntity(new, it.id, it.season, it.number, it.name, it.day()) })
+                dao.putEpisodes(s.episodes.map { EpisodeEntity(new, it.id, it.season, it.number, it.name, it.airDate.day()) })
             }
             val had = dao.watchesOf(id).map { it.episodeId }.toSet()
             dao.putWatches(s.watched.filter { it.id !in had }.map { WatchEntity(id, it.id, it.season, it.number, it.at) })

@@ -99,10 +99,12 @@ private fun Mine(item: Item, onOpen: () -> Unit) = Row(
         val p = item.progress
         Text(kindOf(item) + "\n" + when (item.shelf) {
             Shelf.WATCHING -> p.next?.let { "Next: ${p.label(it)}" } ?: p.returns?.let { "Next episode: ${dayLabel(it, p.today)}" } ?: "Caught up"
-            else -> shelfName(item.shelf)
+            else -> shelfName(item.shelf) + item.comes?.let { ", ${comesLabel(it, p.today).lowercase1()}" }.orEmpty()
         }, Modifier.alpha(.78f))
     }
 }
+
+private fun String.lowercase1() = replaceFirstChar(Char::lowercase)
 
 private fun shelfName(s: Shelf?) = when (s) {
     Shelf.WATCHLIST -> "On your watchlist"

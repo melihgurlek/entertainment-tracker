@@ -73,6 +73,8 @@ class Tmdb(private val http: OkHttpClient, private val key: String) : Source {
             ended = main.str("status") in setOf("Ended", "Canceled"),
             runtime = main.int("runtime")?.takeIf { it > 0 },
             fetchedAt = System.currentTimeMillis(),
+            released = main.date("first_air_date") ?: main.date("release_date"),
+            overview = main.str("overview") ?: english.str("overview"),
         )
         if (kind == Kind.MOVIE) return Details(title, emptyList(), emptyList())
 

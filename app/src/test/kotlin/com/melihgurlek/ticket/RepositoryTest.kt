@@ -28,7 +28,7 @@ class RepositoryTest {
         override suspend fun search(query: String) = emptyList<SearchResult>()
         override suspend fun details(kind: Kind, sourceId: Int) = Details(
             TitleEntity(source = "tmdb", kind = kind, sourceId = sourceId, isAnime = false, name = "T$count", year = 2020,
-                poster = null, ended = false, runtime = null, fetchedAt = 1),
+                poster = null, ended = false, runtime = null, fetchedAt = 1, overview = "about"),
             if (kind == Kind.MOVIE) emptyList() else listOf(SeasonEntity(0, 1, "Season 1")),
             if (kind == Kind.MOVIE) emptyList() else (1..count).map { EpisodeEntity(0, firstId + it, 1, it, "e$it", LocalDate.of(2020, 1, 1)) },
         )
@@ -67,6 +67,30 @@ class RepositoryTest {
         // Really gone, not left out.
         repo.save(Details(title, both.take(1), eps(1)))
         assertEquals(3, item(id).progress.outCount)
+    }
+
+    @Test fun `dates only for what was marked one at a time`() = runBlocking {
+        val id = repo.open(Kind.SHOW, 7)
+        repo.watch(item(id), item(id).progress.regular.take(1)) // Marked while adding: seen before.
+        assertNull(item(id).lastWatched)
+        repo.watch(item(id), item(id).progress.regular.subList(1, 3)) // Two at once.
+        assertTrue(item(id).watchedOn.isEmpty())
+        repo.watch(item(id), item(id).progress.regular.subList(3, 4))
+        assertEquals(setOf(104), item(id).watchedOn.keys)
+        assertEquals(java.time.LocalDate.ofEpochDay(0), item(id).lastWatched)
+    }
+
+    @Test fun `a movie comes on its release day`() = runBlocking {
+        val base = source.details(Kind.MOVIE, 3)
+        fun day(d: LocalDate?) = base.copy(title = base.title.copy(released = d, overview = "x"))
+        val id = repo.save(day(LocalDate.of(2026, 1, 2)))
+        repo.move(id, Listing.WATCHLIST)
+        assertEquals(LocalDate.of(2026, 1, 2), item(id).comes)
+        val file = repo.export(LocalDate.of(2026, 1, 1)).encode()
+        db.clearAllTables()
+        repo.import(Backup.decode(file))
+        assertEquals(LocalDate.of(2026, 1, 2), repo.items(flowOf(LocalDate.of(2026, 1, 1))).first().values.single().comes)
+        assertNull(repo.items(flowOf(LocalDate.of(2026, 1, 2))).first().values.single().comes)
     }
 
     @Test fun `undo reverts only that action`() = runBlocking {

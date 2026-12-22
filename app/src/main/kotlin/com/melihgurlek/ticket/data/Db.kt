@@ -1,5 +1,6 @@
 package com.melihgurlek.ticket.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -13,6 +14,8 @@ import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.melihgurlek.ticket.core.Kind
 import com.melihgurlek.ticket.core.Listing
 import java.time.LocalDate
@@ -35,6 +38,9 @@ data class TitleEntity(
     val runtime: Int?,
     val fetchedAt: Long,
     val tint: Int? = null,
+    /** A movie's release, or the day a show starts. */
+    val released: LocalDate? = null,
+    val overview: String? = null,
 )
 
 @Entity(tableName = "seasons", primaryKeys = ["titleId", "number"])
@@ -116,9 +122,15 @@ interface TicketDao {
     @Query("DELETE FROM seasons WHERE titleId NOT IN (SELECT id FROM titles)") suspend fun dropLooseSeasons()
 }
 
+/** Version 2 added facts from TMDB, so every title is due for a refresh. */
+class FetchAgain : AutoMigrationSpec {
+    override fun onPostMigrate(db: SupportSQLiteDatabase) = db.execSQL("UPDATE titles SET fetchedAt = 0")
+}
+
 @Database(
     entities = [TitleEntity::class, SeasonEntity::class, EpisodeEntity::class, EntryEntity::class, WatchEntity::class],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2, spec = FetchAgain::class)],
 )
 @TypeConverters(Converters::class)
 abstract class Db : RoomDatabase() {

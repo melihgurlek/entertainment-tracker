@@ -46,9 +46,9 @@
 
 **Phase 5, polish**
 - [x] Seven small fixes from two critics
-- [ ] Release dates for movies and unstarted shows
-- [ ] Short description and last watched date on the title page
-- [ ] Automatic backup to a folder
+- [x] Release dates for movies and unstarted shows
+- [x] Short description and watched dates on the title page
+- [ ] Check that Google backup has run for Ticket on the phone
 - [ ] Motion, haptics, dark/light, large text, TalkBack
 - [x] Speed check with 300+ titles: nothing to fix
 - [ ] Release key, together with the final name
@@ -168,3 +168,7 @@
   list; own titles in search had no year or type; landscape was broken, so the app is portrait only.
 - Decided: no rewatching for now, Melih almost never does. A widget is the best later idea. Known and left: US episodes
   can show as ready up to a day early, because TMDB gives the local air date without a time.
+- Done: release dates, descriptions and watched dates. Database version 2; the upgrade only adds two columns and has every
+  title fetched again. Tested from a version 1 database, and by upgrading the phone's own build on the emulator.
+- Decided: no automatic backup to a folder. Google backup is on and Ticket is in its queue, which covers a lost phone; a
+  folder on the phone wouldn't. It hadn't run for Ticket yet on this day.
