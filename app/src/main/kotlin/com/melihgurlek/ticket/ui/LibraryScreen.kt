@@ -1,5 +1,7 @@
 package com.melihgurlek.ticket.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -20,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.data.Item
+import java.time.LocalDate
 
 private enum class Filter(val label: String, val match: (Item) -> Boolean) {
     ALL("Everything", { true }),
@@ -44,15 +48,7 @@ fun LibraryScreen(model: TicketModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 16.dp)) {
             Shelf.entries.forEach { s ->
-                val on = s == shelf
-                Box(
-                    Modifier.heightIn(min = 48.dp).clickable(role = Role.Tab) { shelf = s }.semantics { selected = on }.padding(horizontal = 8.dp)
-                        .drawBehind { if (on) drawRect(Color.White, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx())) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(s.name.lowercase().replaceFirstChar(Char::uppercase), Modifier.heightIn(min = 48.dp).wrapContentHeight().alpha(if (on) 1f else .65f),
-                        style = Type.nav.copy(fontWeight = FontWeight.W700))
-                }
+                Tab(s.name.lowercase().replaceFirstChar(Char::uppercase), s == shelf) { shelf = s }
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -75,12 +71,42 @@ fun LibraryScreen(model: TicketModel) {
     }
 }
 
+/** One of a row of choices, underlined when it's the one shown. */
+@Composable
+fun Tab(name: String, on: Boolean, spoken: String = name, onClick: () -> Unit) = Box(
+    Modifier.heightIn(min = 48.dp).clickable(role = Role.Tab, onClick = onClick).semantics { selected = on; contentDescription = spoken }.padding(horizontal = 8.dp)
+        .drawBehind { if (on) drawRect(Color.White, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx())) },
+    contentAlignment = Alignment.Center,
+) {
+    Text(name, Modifier.heightIn(min = 48.dp).wrapContentHeight().alpha(if (on) 1f else .65f).clearAndSetSemantics {},
+        style = Type.nav.copy(fontWeight = FontWeight.W700), maxLines = 1)
+}
+
 @Composable
 fun SettingsScreen(model: TicketModel) = Column(Modifier.fillMaxSize()) {
     Row(Modifier.padding(top = 4.dp, start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconAction(Icons.back, "Back") { model.back() }
         Text("Settings", style = Type.title)
     }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(model::export) }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(model::import) }
+    val any = model.items.orEmpty().values.any { it.entry != null }
+    Spacer(Modifier.height(8.dp))
+    SettingsRow("Export", if (any) "Save everything you've tracked to a file" else "Nothing to export yet", any && !model.filing) {
+        export.launch("ticket-${LocalDate.now()}.json")
+    }
+    // Any type: some file apps don't recognise .json and would grey it out.
+    SettingsRow("Import", "Add what's in a file you exported. Nothing here is removed.", !model.filing) { import.launch(arrayOf("*/*")) }
     Text("This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.",
         Modifier.padding(20.dp).alpha(.78f))
+}
+
+@Composable
+private fun SettingsRow(name: String, about: String, enabled: Boolean, onClick: () -> Unit) = Column(
+    Modifier.fillMaxWidth().clickable(enabled, role = Role.Button, onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp)
+        .alpha(if (enabled) 1f else .5f),
+    Arrangement.spacedBy(3.dp),
+) {
+    Text(name, style = Type.row)
+    Text(about, Modifier.alpha(.78f))
 }

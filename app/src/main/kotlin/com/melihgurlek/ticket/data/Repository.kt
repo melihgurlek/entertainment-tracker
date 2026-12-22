@@ -68,7 +68,61 @@ class Repository(private val db: Db, private val source: Source, private val now
         dao.clearEpisodes(id)
         dao.putSeasons(d.seasons.map { it.copy(titleId = id) })
         dao.putEpisodes(d.episodes.map { it.copy(titleId = id) })
+        relink(id)
         id
+    }
+
+    /** Points watches at the right episodes again when TMDB has given them new ids. */
+    private suspend fun relink(id: Long) {
+        val episodes = dao.episodesOf(id)
+        val known = episodes.map { it.episodeId }.toSet()
+        val lost = dao.watchesOf(id).filter { it.episodeId != MOVIE.id && it.episodeId !in known }
+        if (lost.isEmpty()) return
+        val byPlace = episodes.associateBy { it.season to it.number }
+        val seen = dao.watchesOf(id).map { it.episodeId }.toSet()
+        val moved = lost.mapNotNull { w -> byPlace[w.season to w.number]?.let { w to it.episodeId } }
+        dao.unwatch(id, moved.map { it.first })
+        dao.putWatches(moved.filter { it.second !in seen }.map { (w, to) -> w.copy(episodeId = to) })
+    }
+
+    suspend fun export(day: LocalDate): Backup = db.withTransaction {
+        Backup(exportedOn = day.toString(), titles = dao.listed().map { t ->
+            val e = dao.entry(t.id)!!
+            SavedTitle(
+                t.source, t.kind, t.sourceId, t.name, t.year, t.poster, t.isAnime, t.ended, t.runtime, t.fetchedAt,
+                e.listing, e.rating, e.note, e.addedAt, e.activeAt,
+                dao.watchesOf(t.id).map { SavedWatch(it.episodeId, it.season, it.number, it.watchedAt) },
+                dao.seasonsOf(t.id).map { SavedSeason(it.number, it.name) },
+                dao.episodesOf(t.id).map { SavedEpisode(it.episodeId, it.season, it.number, it.name, it.airDate?.toString()) },
+            )
+        })
+    }
+
+    /**
+     * Adds what the file has to what is here, all or nothing. Never removes anything: watched episodes add
+     * up, and where both have a title, the one used last decides its list, rating and note.
+     */
+    suspend fun import(b: Backup) = db.withTransaction {
+        b.titles.forEach { s ->
+            val id = dao.find(s.source, s.kind, s.sourceId)?.id ?: dao.insert(TitleEntity(
+                source = s.source, kind = s.kind, sourceId = s.sourceId, isAnime = s.isAnime, name = s.name, year = s.year,
+                poster = s.poster, ended = s.ended, runtime = s.runtime, fetchedAt = s.fetchedAt,
+            )).also { new ->
+                dao.putSeasons(s.seasons.map { SeasonEntity(new, it.number, it.name) })
+                dao.putEpisodes(s.episodes.map { EpisodeEntity(new, it.id, it.season, it.number, it.name, it.day()) })
+            }
+            val had = dao.watchesOf(id).map { it.episodeId }.toSet()
+            dao.putWatches(s.watched.filter { it.id !in had }.map { WatchEntity(id, it.id, it.season, it.number, it.at) })
+            relink(id)
+            val saved = EntryEntity(id, s.listing, s.rating, s.note, s.addedAt, s.activeAt)
+            val here = dao.entry(id)
+            val (used, other) = if (here == null || saved.activeAt > here.activeAt) saved to here else here to saved
+            dao.put(used.copy(
+                rating = used.rating ?: other?.rating,
+                note = used.note ?: other?.note,
+                addedAt = minOf(used.addedAt, other?.addedAt ?: used.addedAt),
+            ))
+        }
     }
 
     suspend fun setTint(id: Long, tint: Int) = dao.setTint(id, tint)

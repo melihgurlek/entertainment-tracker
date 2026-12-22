@@ -55,8 +55,9 @@ fun SearchScreen(model: TicketModel) {
         when (val f = model.found) {
             Found.Idle -> {}
             Found.Looking -> Text("Searching", Modifier.padding(20.dp).alpha(.78f))
-            Found.Failed -> Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
-                Text("Search needs a connection. Everything you've added still works.")
+            is Found.Failed -> Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
+                Text(if (f.offline) "Search needs a connection. Everything you've added still works."
+                    else "TMDB isn't answering right now. Everything you've added still works.")
                 PaperButton("Try again") { model.look() }
             }
             is Found.Results ->

@@ -86,6 +86,9 @@ interface TicketDao {
 
     @Query("SELECT * FROM titles WHERE source = :source AND kind = :kind AND sourceId = :sourceId")
     suspend fun find(source: String, kind: Kind, sourceId: Int): TitleEntity?
+    @Query("SELECT * FROM titles WHERE id IN (SELECT titleId FROM entries) ORDER BY name") suspend fun listed(): List<TitleEntity>
+    @Query("SELECT * FROM seasons WHERE titleId = :id ORDER BY number") suspend fun seasonsOf(id: Long): List<SeasonEntity>
+    @Query("SELECT * FROM episodes WHERE titleId = :id ORDER BY season, number") suspend fun episodesOf(id: Long): List<EpisodeEntity>
     @Query("SELECT * FROM entries WHERE titleId = :id") suspend fun entry(id: Long): EntryEntity?
     @Query("SELECT * FROM watches WHERE titleId = :id") suspend fun watchesOf(id: Long): List<WatchEntity>
 
