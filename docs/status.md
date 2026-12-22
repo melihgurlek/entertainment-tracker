@@ -46,7 +46,8 @@
 
 **Phase 5, polish**
 - [ ] Motion, haptics, dark/light, large text, TalkBack
-- [ ] Release build, speed check with 300+ titles
+- [x] Speed check with 300+ titles: nothing to fix
+- [ ] Release key, together with the final name
 
 ## Log
 
@@ -134,3 +135,23 @@
 - Finished shows now refresh weekly instead of every 60 days, so a revived show comes back within a week.
 - Melih: the "Everything" picker was in an odd place. It sat under the tabs but applied to all of them; now it's the page
   title above them. With Movies picked, the Watching tab is hidden, since it was always empty.
+
+### 2026-12-22, speed check
+- Library of 350 titles, 22,322 episodes and 13,109 watches (real names and posters, made-up episodes), release build
+  on the emulator. Tearing a stub: new state in 8 to 22 ms, one repeat update at 66 ms. Cold start 0.7 to 1.0 s, the same as with 15
+  titles, so the size of the library doesn't show. Refreshing 100 shows: about 3.5 s of processing in the
+  background, no dropped frames.
+- On the phone, with Melih's own library: cold start 242 to 368 ms, median 259.
+- Decided: change nothing. The worry was that every tap reads all episodes again; it doesn't, only a change to a
+  title's own data does.
+- Not measured: scrolling a big Library, and a big library on the phone itself.
+
+### 2026-12-22, review of the whole app
+- Fixed: a season missing from TMDB's answer was deleted from the phone, which moved the next episode. It now stays
+  as it was. Export emptied the old file before the new contents were ready. Seasons of 1,000+ episodes did
+  too much work while scrolling. Poster colours that failed were retried after every tap. A huge file picked for import
+  could crash the app. Dates on the title page followed the phone's language while the app is in English.
+- Not changed: "every tap rebuilds everything" (measured at 8 to 22 ms), saving a note on each letter (waiting would
+  risk losing text), a deleted title being asked for once a day (one request), the date changing at midnight with
+  the app open (fixed by reopening it), and the TMDB key inside the APK (known, personal use only).
+- For the accessibility pass: rating stars are 38 dp wide, and design.md asks for 48.

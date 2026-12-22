@@ -53,6 +53,22 @@ class RepositoryTest {
         assertEquals("good", after.entry.note)
     }
 
+    @Test fun `a season TMDB leaves out of a refresh stays`() = runBlocking {
+        fun eps(s: Int) = (1..3).map { EpisodeEntity(0, s * 100 + it, s, it, "e", LocalDate.of(2020, 1, 1)) }
+        val title = source.details(Kind.SHOW, 9).title
+        val both = listOf(SeasonEntity(0, 1, "One"), SeasonEntity(0, 2, "Two"))
+        val id = repo.save(Details(title, both, eps(1) + eps(2)))
+        repo.watch(item(id), item(id).progress.regular.take(4))
+        repo.save(Details(title, both.take(1), eps(1), missing = setOf(2)))
+        assertEquals("S2 E2", item(id).progress.run { label(next!!) })
+        assertEquals(2, item(id).seasons.size)
+        repo.save(Details(title, emptyList(), emptyList()))
+        assertEquals(6, item(id).progress.outCount)
+        // Really gone, not left out.
+        repo.save(Details(title, both.take(1), eps(1)))
+        assertEquals(3, item(id).progress.outCount)
+    }
+
     @Test fun `undo reverts only that action`() = runBlocking {
         val id = repo.open(Kind.SHOW, 7)
         repo.move(id, Listing.WATCHLIST)

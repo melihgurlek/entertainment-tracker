@@ -31,7 +31,9 @@ import com.melihgurlek.ticket.data.SearchResult
 import com.melihgurlek.ticket.data.SourceDown
 import com.melihgurlek.ticket.data.Tmdb
 import com.melihgurlek.ticket.data.Undo
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
@@ -64,6 +66,21 @@ sealed interface Found {
 
 const val TEAR_MS = 480
 
+/** About ten times a library of 350 titles. */
+private const val MAX_IMPORT = 40 * 1024 * 1024
+
+/** InputStream.readNBytes needs Android 13. */
+private fun InputStream.readNBytesUpTo(limit: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    val part = ByteArray(64 * 1024)
+    while (out.size() < limit) {
+        val n = read(part, 0, minOf(part.size, limit - out.size()))
+        if (n < 0) break
+        out.write(part, 0, n)
+    }
+    return out.toByteArray()
+}
+
 class TicketModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as TicketApp).repository
     private val today = MutableStateFlow(LocalDate.now())
@@ -89,7 +106,9 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
     var found by mutableStateOf<Found>(Found.Idle); private set
     var busyResult by mutableStateOf<SearchResult?>(null); private set
     private var searching: Job? = null
+    /** Being looked up, or failed since the app was last opened. */
     private val tinting = mutableSetOf<Long>()
+    private val untinted = mutableSetOf<Long>()
 
     init {
         viewModelScope.launch {
@@ -111,6 +130,8 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         val day = LocalDate.now()
         val newDay = day != today.value
         today.value = day
+        tinting -= untinted
+        untinted.clear()
         if (items != null && (newDay || System.currentTimeMillis() - sortedAt > 30 * 60_000)) sort()
         if (newDay || refreshFailed) viewModelScope.launch { refreshOld() }
     }
@@ -284,16 +305,22 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
 
     var filing by mutableStateOf(false); private set
 
-    fun export(to: Uri) = file("Couldn't save the file. Nothing was exported.") { files ->
+    fun export(to: Uri) = file("Couldn't finish the export. Don't rely on that file.") { files ->
         val backup = repo.export(LocalDate.now())
+        val bytes = backup.encode().toByteArray() // Before the file is opened, which empties it.
         // "wt" empties a file that is being replaced, so nothing of a longer old one is left at the end.
         val out = files.openOutputStream(to, "wt") ?: throw IOException()
-        out.use { it.write(backup.encode().toByteArray()) }
+        out.use { it.write(bytes) }
         "Exported ${titles(backup)}"
     }
 
     fun import(from: Uri) = file("Couldn't read that file. Nothing was imported.") { files ->
-        val text = (files.openInputStream(from) ?: throw IOException()).use { it.readBytes().decodeToString() }
+        val text = (files.openInputStream(from) ?: throw IOException()).use { input ->
+            // The picker shows every kind of file; a film would fill the memory.
+            val bytes = input.readNBytesUpTo(MAX_IMPORT + 1)
+            if (bytes.size > MAX_IMPORT) throw BadBackup("That file isn't a Ticket export.")
+            bytes.decodeToString()
+        }
         val backup = Backup.decode(text)
         writes.withLock { repo.import(backup) }
         "Imported ${titles(backup)}"
@@ -325,7 +352,7 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
             val context = getApplication<Application>()
             val request = ImageRequest.Builder(context).data(Tmdb.poster(item.title.poster!!, 500)).size(48, 72).allowHardware(false).build()
             val image = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image
-            if (image == null) { tinting -= item.id; return@launch }
+            if (image == null) { untinted += item.id; return@launch }
             val tint = withContext(Dispatchers.Default) {
                 val small = Bitmap.createScaledBitmap(image.toBitmap(), 24, 36, true)
                 Tint.of(IntArray(24 * 36).also { small.getPixels(it, 0, 24, 0, 0, 24, 36) })

@@ -19,7 +19,13 @@ import okhttp3.Request
 
 data class SearchResult(val kind: Kind, val sourceId: Int, val name: String, val year: Int?, val poster: String?, val isAnime: Boolean)
 
-data class Details(val title: TitleEntity, val seasons: List<SeasonEntity>, val episodes: List<EpisodeEntity>)
+/** [missing]: seasons TMDB lists but left out of its answer. That isn't the same as having no episodes. */
+data class Details(
+    val title: TitleEntity,
+    val seasons: List<SeasonEntity>,
+    val episodes: List<EpisodeEntity>,
+    val missing: Set<Int> = emptySet(),
+)
 
 /** TMDB was reached, but couldn't answer. */
 class SourceDown(code: Int) : IOException("TMDB answered $code")
@@ -73,11 +79,15 @@ class Tmdb(private val http: OkHttpClient, private val key: String) : Source {
         val seasons = main.list("seasons").mapNotNull { s ->
             SeasonEntity(0, s.int("season_number") ?: return@mapNotNull null, s.str("name").orEmpty())
         }
+        val missing = mutableSetOf<Int>()
         // One request carries up to 20 seasons.
         val episodes = seasons.chunked(20).flatMap { part ->
-            val paths = part.map { "season/${it.number}" }
-            val body = get(path, "language" to language, "append_to_response" to paths.joinToString(","))
-            paths.flatMap { p -> (body[p] as? JsonObject)?.list("episodes").orEmpty() }
+            val body = get(path, "language" to language, "append_to_response" to part.joinToString(",") { "season/${it.number}" })
+            part.flatMap { s ->
+                val season = body["season/${s.number}"] as? JsonObject
+                if (season?.get("episodes") !is JsonArray) missing += s.number
+                season?.list("episodes").orEmpty()
+            }
         }.mapNotNull { e ->
             EpisodeEntity(
                 titleId = 0,
@@ -89,7 +99,7 @@ class Tmdb(private val http: OkHttpClient, private val key: String) : Source {
             )
         }
         val used = episodes.map { it.season }.toSet()
-        return Details(title, seasons.filter { it.number in used }, episodes)
+        return Details(title, seasons.filter { it.number in used }, episodes, missing)
     }
 
     private suspend fun get(path: String, vararg query: Pair<String, String>): JsonObject = runInterruptible(Dispatchers.IO) {

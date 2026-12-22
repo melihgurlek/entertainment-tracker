@@ -64,8 +64,14 @@ class Repository(private val db: Db, private val source: Source, private val now
             dao.update(d.title.copy(id = old.id, tint = old.tint.takeIf { old.poster == d.title.poster }))
             old.id
         }
+        // What TMDB left out stays as it was; an answer without any episodes is a gap too.
+        val gap = { season: Int -> season in d.missing || d.episodes.isEmpty() }
+        val keptSeasons = dao.seasonsOf(id).filter { gap(it.number) }
+        val keptEpisodes = dao.episodesOf(id).filter { gap(it.season) }
         dao.clearSeasons(id)
         dao.clearEpisodes(id)
+        dao.putSeasons(keptSeasons)
+        dao.putEpisodes(keptEpisodes)
         dao.putSeasons(d.seasons.map { it.copy(titleId = id) })
         dao.putEpisodes(d.episodes.map { it.copy(titleId = id) })
         relink(id)
