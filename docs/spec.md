@@ -13,8 +13,8 @@ Two tabs, plus search and a title page.
    shows, anime. Watching shows the next episode under each poster, or "Caught up".
 3. **Search:** one box for everything. A result has one button, Add. Open it to mark episodes or a
    movie watched.
-4. **Title page:** poster, short facts, the same stub, seasons and episodes, "watched up to here",
-   optional rating. A menu holds private note, move to Watchlist, drop and remove.
+4. **Title page:** poster, short facts, the same stub, every season as a tab, episodes, one button
+   for the rest of a season, optional rating. A menu holds private note, move to Watchlist, drop and remove.
 
 Settings holds only export, import and the TMDB credit.
 
@@ -35,6 +35,10 @@ Settings holds only export, import and the TMDB credit.
 - Removing a title that has watched episodes asks first and says how many would be lost.
 - Undo reverts only what that action changed, never a rating or note added since. If the show had left
   Continue, Undo brings it back into view.
+- Any season can be opened at any time. Marking a later season marks the ones before it too, and the button
+  then says "Mark up to here".
+- Import adds to what is on the phone and never removes anything. Where both have a title, the one used last
+  decides its list, rating and note. A file that can't be read changes nothing.
 - Unaired episodes can't be marked watched.
 - Rating is never forced and never interrupts.
 - Everything already added works offline.
@@ -64,7 +68,7 @@ TMDB is the only source. Data lives in Room on the phone.
 - `Watch`: titleId, episode id + season + number (null for a movie), watchedAt
 
 `Title` and `Episode` are a replaceable cache. `Entry` and `Watch` are the user's data, and a metadata
-refresh never deletes them. `source` and `kind` are the only allowance for books. `isAnime` is the
+refresh never deletes them. If TMDB gives an episode a new id, its watch follows by season and number. `source` and `kind` are the only allowance for books. `isAnime` is the
 Animation genre plus Japanese origin.
 
 TMDB's terms forbid caching for more than 6 months: running shows refresh weekly, everything else

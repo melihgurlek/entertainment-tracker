@@ -1,5 +1,6 @@
 # Helpers for the verify agent. Source in every Bash call: env does not persist between calls.
 P=com.melihgurlek.ticket.verify
+export PATH="$PATH:${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools"
 export ANDROID_SERIAL=${ANDROID_SERIAL:-emulator-5580}
 EVF="${TMPDIR:-/tmp}/ticket-verify/CURRENT"; [ -f "$EVF" ] && EV=$(cat "$EVF")
 new_ev(){ EV="${TMPDIR:-/tmp}/ticket-verify/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$EV"; echo "$EV" > "$EVF"; echo "$EV"; }
@@ -26,4 +27,4 @@ PY
 tap(){ local xy; xy=$(at "$1"); if [ -n "$xy" ]; then adb shell "input tap $xy"; echo "tapped $1"; else echo "NOT FOUND: $1"; return 1; fi; }
 # find_title WORDS: open Search and type (ASCII only; spaces are fine).
 find_title(){ tap Search; sleep 1; adb shell "input tap 540 300; input keyevent KEYCODE_MOVE_END"; adb shell "input keyevent $(printf 'KEYCODE_DEL %.0s' $(seq 40))"; adb shell "input text '${1// /%s}'"; sleep 3; }
-app_log(){ adb logcat -d | grep -E "FATAL EXCEPTION|ANR in|$P" ; }
+app_log(){ adb logcat -d | grep -E -A15 "FATAL EXCEPTION|ANR in" || echo "no crashes"; }

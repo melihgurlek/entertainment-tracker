@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
@@ -48,7 +50,8 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
     val shown = season.takeIf { it in p.seasons } ?: p.next?.season ?: p.regular.lastOrNull()?.season ?: 0
     val episodes = p.seasons[shown].orEmpty()
     val behind = episodes.filter { p.isBehind(it) }
-    val hide = !showOld && behind.size > 1 && behind.size < episodes.size
+    val foldable = behind.size > 1 && behind.size < episodes.size
+    val hide = foldable && !showOld
     val rows = episodes.filter { it != p.next && !(hide && p.isBehind(it)) }
 
     Column(Modifier.fillMaxSize()) {
@@ -73,16 +76,8 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
                         else -> "Caught up. It returns to Continue when the next episode is out."
                     }, Modifier.padding(20.dp), style = Type.strong.copy(fontWeight = FontWeight.W700))
                 }
-                if (p.seasons.size > 1) item {
-                    fun label(n: Int) = p.seasonLabel(n, item.seasons.find { it.number == n }?.name?.ifBlank { null } ?: "Season $n")
-                    val keys = p.seasons.keys.filter { it > 0 } + p.seasons.keys.filter { it == 0 }
-                    Picker(label(shown), keys.map { it to label(it) }, { season = it; showOld = false }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
-                } else item { Spacer(Modifier.height(12.dp)) }
-                if (hide) item {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) { showOld = true }.padding(horizontal = 20.dp), Alignment.CenterStart) {
-                        Text("Show ${behind.size} watched", style = Type.strong)
-                    }
-                }
+                if (p.seasons.size > 1) item { Seasons(item, shown) { season = it; showOld = false } }
+                item { SeasonHead(model, item, shown, episodes, showOld.takeIf { foldable }) { showOld = !showOld } }
                 items(rows, key = { it.id }) { e ->
                     EpisodeRow(item, e) {
                         when {
@@ -99,6 +94,62 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
         }
     }
     sheet?.let { s -> Sheet(s) { if (sheet === s) sheet = null } }
+}
+
+@Composable
+private fun Seasons(item: Item, shown: Int, onPick: (Int) -> Unit) {
+    val p = item.progress
+    val keys = p.seasons.keys.filter { it > 0 } + p.seasons.keys.filter { it == 0 }
+    val at = keys.indexOf(shown).coerceAtLeast(0)
+    // One before the current season, so it's clear there are earlier ones.
+    val strip = rememberLazyListState((at - 1).coerceAtLeast(0))
+    LaunchedEffect(at) { strip.animateScrollToItem((at - 1).coerceAtLeast(0)) }
+    LazyRow(Modifier.fillMaxWidth().padding(top = 12.dp), strip, contentPadding = PaddingValues(horizontal = 12.dp)) {
+        items(keys, key = { it }) { n -> Tab(p.seasonTab(n), n == shown, p.seasonLabel(n, nameOf(item, n))) { onPick(n) } }
+    }
+}
+
+private fun nameOf(item: Item, season: Int) = item.seasons.find { it.number == season }?.name?.ifBlank { null } ?: "Season $season"
+
+/**
+ * One row: how much of the season is watched, which also folds those episodes away, and a button for the
+ * rest. [open] is null when there is nothing to fold.
+ */
+@Composable
+private fun SeasonHead(model: TicketModel, item: Item, season: Int, episodes: List<Episode>, open: Boolean?, onFold: () -> Unit) {
+    val p = item.progress
+    val last = episodes.lastOrNull { season > 0 && it.isOut(p.today) && !p.isBehind(it) }
+    val rest = last?.let(p::upTo).orEmpty()
+    val seen = episodes.count { it.id in p.watched }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f, fill = false).then(if (open == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onFold)
+                    .semantics { contentDescription = if (open) "Hide $seen watched" else "Show $seen watched" })
+                    .heightIn(min = 48.dp).padding(horizontal = 8.dp),
+                Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    if (p.continuous && season > 0) Text(nameOf(item, season), style = Type.strong)
+                    Text("$seen of ${episodes.count { it.isOut(p.today) }} watched", Modifier.alpha(.78f))
+                }
+                if (open != null) Icon(Icons.down, null, Modifier.size(18.dp).rotate(if (open) 180f else 0f).alpha(.78f))
+            }
+            if (rest.size > 1) Box(
+                Modifier.clickable(role = Role.Button) { model.markTo(item, last!!) }.heightIn(min = 48.dp).padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(when {
+                    rest.any { it.season != season } -> "Mark up to here"
+                    p.seasons.keys.count { it > 0 } == 1 -> "Mark all watched"
+                    else -> "Mark season watched"
+                }, style = Type.strong)
+            }
+        }
+        // Only until the first mark; after that it's known.
+        if (p.watched.isEmpty() && rest.size > 1) Text("Seen some? Tap the last one you watched.",
+            Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp).alpha(.78f))
+    }
 }
 
 private fun kindOf(item: Item) = when {

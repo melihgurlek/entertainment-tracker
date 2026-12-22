@@ -29,6 +29,8 @@ class ProgressTest {
         val p = progress(season(1, 1..61) + season(2, 62..77), 61)
         assertEquals("Episode 62", p.label(p.next!!))
         assertEquals("Whiskey Peak, 62 to 77", p.seasonLabel(2, "Whiskey Peak"))
+        assertEquals("62 to 77", p.seasonTab(2))
+        assertEquals("Season 2", progress(season(1, 1..3) + season(2, 1..3)).seasonTab(2))
     }
 
     @Test fun `specials never count or come next`() {

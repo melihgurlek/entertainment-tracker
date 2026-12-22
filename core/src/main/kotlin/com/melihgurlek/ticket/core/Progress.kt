@@ -58,6 +58,16 @@ class Progress(
         return if (continuous && eps.isNotEmpty()) "$name, ${eps.first().number} to ${eps.last().number}" else name
     }
 
+    /** Short enough for a row of tabs. */
+    fun seasonTab(season: Int): String {
+        val eps = seasons[season].orEmpty()
+        return when {
+            season == 0 -> "Specials"
+            continuous && eps.isNotEmpty() -> "${eps.first().number} to ${eps.last().number}"
+            else -> "Season $season"
+        }
+    }
+
     /** At or before the furthest watched episode, whether or not it was watched itself. */
     fun isBehind(e: Episode) = regular.indexOf(e).let { it in 0..furthest }
 

@@ -27,19 +27,20 @@
 - [x] Room database and TMDB client
 - [x] Search, add, Continue, mark watched, undo
 - [x] Write the verify agent (`.claude/agents/verify.md`)
-- [ ] Run it once end to end; it's a draft until then
-- [ ] Install the latest build on the phone (the season list fix isn't on it yet)
+- [x] Run it once end to end; it's a draft until then
+- [x] Install the latest build on the phone
 - [x] Melih: accept the USB debugging prompt
 - [ ] Melih: use the app for a few days, and settle the name (it's called "Ticket" for now)
 
 **Phase 3, Library and title page**
 - [x] Library grid with states and filter
 - [x] Title page: seasons, "watched up to here", rating, note
+- [x] Make other seasons and marking many episodes obvious (Melih, from using it)
 
 **Phase 4, keep the data safe**
 - [x] Metadata refresh job
-- [ ] Offline and error states
-- [ ] Export, import, Android Auto Backup
+- [x] Offline and error states
+- [x] Export, import, Android Auto Backup
 
 **Phase 5, polish**
 - [ ] Motion, haptics, dark/light, large text, TalkBack
@@ -106,3 +107,20 @@
 - Checked on the emulator: search, start partway, tear, double tap, undo, One Piece's season list. 17 automated
   tests pass. Not checked yet: restart in airplane mode, movies, Library, Turkish shows, remove, and the season
   list fix.
+
+### 2026-12-22, seasons and safe data
+- Found by Melih using the app: a 90-episode show looked like it had to be marked one by one, and other seasons
+  looked locked. Both were possible (tap the last episode seen; the season name was a dropdown) but nothing on
+  the screen said so. Now every season is a tab, one button marks the rest of a season, and a line explains the tap.
+- Done: export and import. The file holds the episode lists too, so a restore works offline. Import only adds.
+- Found and fixed: one title deleted from TMDB would have stopped every refresh after it, for good. A refresh
+  that failed offline now runs again when the app is reopened, not only the next day.
+- Found and fixed: if TMDB gave an episode a new id, its watched mark would have been lost.
+- Search now says when TMDB itself is down instead of blaming the connection.
+- Checked: Android's own backup brings everything back after an uninstall (emulator, local backup). On the phone it
+  needs Google backup switched on. The release build exports and imports the same file byte for byte.
+- The database layout is now saved in `app/schemas`, for migrating from it later.
+- Verify agent: first full run, all 9 steps pass, including restart in airplane mode. It found dark status bar icons
+  over an open sheet (fixed) and mistakes in its own instructions (corrected).
+- Melih: the new season header was crowded. Now it's one row, the watched count folds the watched episodes, and the hint
+  shows only until the first mark.
