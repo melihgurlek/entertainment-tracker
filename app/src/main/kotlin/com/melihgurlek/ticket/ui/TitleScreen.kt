@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +35,7 @@ import com.melihgurlek.ticket.core.Listing
 import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.data.Item
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private const val DEFAULT = -1
 
@@ -49,17 +51,17 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
 
     val shown = season.takeIf { it in p.seasons } ?: p.next?.season ?: p.regular.lastOrNull()?.season ?: 0
     val episodes = p.seasons[shown].orEmpty()
-    val behind = episodes.filter { p.isBehind(it) }
+    val behind = remember(p, shown) { episodes.filter { p.isBehind(it) } }
     val foldable = behind.size > 1 && behind.size < episodes.size
     val hide = foldable && !showOld
-    val rows = episodes.filter { it != p.next && !(hide && p.isBehind(it)) }
+    val rows = remember(p, shown, hide) { episodes.filter { it != p.next && !(hide && p.isBehind(it)) } }
 
     Column(Modifier.fillMaxSize()) {
         val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 160 } }
-        val name by animateFloatAsState(if (scrolled) 1f else 0f, label = "name")
+        val name = animateFloatAsState(if (scrolled) 1f else 0f, label = "name")
         Row(Modifier.fillMaxWidth().background(background).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconAction(Icons.back, "Back") { model.back() }
-            Text(item.title.name, Modifier.weight(1f).alpha(name).clearAndSetSemantics {}, style = Type.nav, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.title.name, Modifier.weight(1f).graphicsLayer { alpha = name.value }.clearAndSetSemantics {}, style = Type.nav, maxLines = 1, overflow = TextOverflow.Ellipsis)
             IconAction(Icons.more, "More for ${item.title.name}") { sheet = menu(model, item, { writing = true }) { sheet = it } }
         }
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -204,8 +206,8 @@ private fun Note(item: Item, onChange: (String) -> Unit) {
     )
 }
 
-private val Day = DateTimeFormatter.ofPattern("d MMMM")
-private val DayYear = DateTimeFormatter.ofPattern("d MMMM yyyy")
+private val Day = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH)
+private val DayYear = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
 
 @Composable
 private fun EpisodeRow(item: Item, e: Episode, onClick: () -> Unit) {

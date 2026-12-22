@@ -145,3 +145,13 @@
 - Decided: change nothing. The worry was that every tap reads all episodes again; it doesn't, only a change to a
   title's own data does.
 - Not measured: scrolling a big Library, and a big library on the phone itself.
+
+### 2026-12-22, review of the whole app
+- Fixed: a season missing from TMDB's answer was deleted from the phone, which moved the next episode. It now stays
+  as it was. Export emptied the old file before the new contents were ready. Seasons of 1,000+ episodes did
+  too much work while scrolling. Poster colours that failed were retried after every tap. A huge file picked for import
+  could crash the app. Dates on the title page followed the phone's language while the app is in English.
+- Not changed: "every tap rebuilds everything" (measured at 8 to 22 ms), saving a note on each letter (waiting would
+  risk losing text), a deleted title being asked for once a day (one request), the date changing at midnight with
+  the app open (fixed by reopening it), and the TMDB key inside the APK (known, personal use only).
+- For the accessibility pass: rating stars are 38 dp wide, and design.md asks for 48.

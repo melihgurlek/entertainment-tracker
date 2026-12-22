@@ -32,6 +32,9 @@ class Progress(
     val regular = sorted.filter { it.season > 0 }
     val seasons: Map<Int, List<Episode>> = sorted.groupBy { it.season }
 
+    private val place = regular.withIndex().associate { (i, e) -> e.id to i }
+    private fun placeOf(e: Episode) = place[e.id] ?: -1
+
     private val furthest = regular.indexOfLast { it.id in watched }
 
     /** The first released episode after the furthest watched one, so an unmarked old one is no setback. */
@@ -71,17 +74,17 @@ class Progress(
     }
 
     /** At or before the furthest watched episode, whether or not it was watched itself. */
-    fun isBehind(e: Episode) = regular.indexOf(e).let { it in 0..furthest }
+    fun isBehind(e: Episode) = placeOf(e).let { it in 0..furthest }
 
     /** Marking forward: everything after the furthest watched episode, up to and including [e]. */
     fun upTo(e: Episode): List<Episode> {
-        val at = regular.indexOf(e)
+        val at = placeOf(e)
         if (at <= furthest) return listOf(e)
         return regular.subList(furthest + 1, at + 1).filter { it.isOut(today) }
     }
 
     /** Going back: [e] and everything watched after it. */
-    fun from(e: Episode): List<Episode> = regular.drop(regular.indexOf(e).coerceAtLeast(0)).filter { it.id in watched }
+    fun from(e: Episode): List<Episode> = regular.drop(placeOf(e).coerceAtLeast(0)).filter { it.id in watched }
 }
 
 fun shelfOf(kind: Kind, listing: Listing, progress: Progress, movieWatched: Boolean): Shelf = when {
