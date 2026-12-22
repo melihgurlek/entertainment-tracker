@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -70,7 +71,8 @@ fun LibraryScreen(model: TicketModel) {
             if (shelf == Shelf.DROPPED && filter == Filter.ALL) "Nothing dropped. To stop following something, open it, tap the three dots and choose Drop." else "Nothing here yet.",
             Modifier.padding(20.dp).alpha(.78f))
         else LazyVerticalGrid(
-            GridCells.Adaptive(100.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
+            // Each list starts at its own top.
+            GridCells.Adaptive(100.dp), Modifier.fillMaxSize(), key(shelf, filter) { rememberLazyGridState() }, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (shelf != Shelf.WATCHING) items(list, key = { it.id }) { Cover(model, it) }
@@ -92,7 +94,7 @@ private fun watchingGroups(list: List<Item>): List<Pair<String, List<Item>>> {
         // The same order as Continue.
         "Ready to watch" to ready.sortedByDescending { continueKey(it.entry!!.activeAt, it.progress.next, zone) },
         "Coming up" to dated.sortedBy { it.progress.returns },
-        "No date yet" to undated,
+        "Caught up" to undated,
     )
 }
 

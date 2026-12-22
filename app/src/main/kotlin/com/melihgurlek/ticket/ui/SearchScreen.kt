@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melihgurlek.ticket.core.Kind
 import com.melihgurlek.ticket.core.Shelf
+import com.melihgurlek.ticket.core.dayLabel
 import com.melihgurlek.ticket.data.Item
 import com.melihgurlek.ticket.data.SearchResult
 
@@ -39,7 +40,7 @@ import com.melihgurlek.ticket.data.SearchResult
 fun SearchScreen(model: TicketModel) {
     val box = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(Unit) { if (model.query.isEmpty()) box.requestFocus() }
+    LaunchedEffect(model.searches) { if (model.query.isEmpty()) { box.requestFocus(); keyboard?.show() } }
     Column(Modifier.fillMaxSize()) {
         BasicTextField(
             model.query, model::type,
@@ -75,7 +76,7 @@ fun SearchScreen(model: TicketModel) {
                 }
                 is Found.Results -> {
                     if (f.list.isEmpty() && mine.isEmpty()) item(key = "state") { Text("No match. Check the spelling or try the original title.", Modifier.padding(20.dp)) }
-                    if (mine.isNotEmpty() && rest.isNotEmpty()) item(key = "rest") { Heading("Everything else") }
+                    if (mine.isNotEmpty() && rest.isNotEmpty()) item(key = "rest") { Heading("Not in your library") }
                     items(rest, key = { "${it.kind}${it.sourceId}" }) { Result(model, it) { keyboard?.hide() } }
                 }
             }
@@ -95,9 +96,9 @@ private fun Mine(item: Item, onOpen: () -> Unit) = Row(
     Poster(item.title.poster, item.title.name, Modifier.size(56.dp, 84.dp).clip(RoundedCornerShape(5.dp)), showName = false)
     Column(Modifier.weight(1f)) {
         Text(item.title.name, style = Type.row, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        val next = item.progress.next
-        Text(when (item.shelf) {
-            Shelf.WATCHING -> if (next == null) "Caught up" else "Next: ${item.progress.label(next)}"
+        val p = item.progress
+        Text(kindOf(item) + "\n" + when (item.shelf) {
+            Shelf.WATCHING -> p.next?.let { "Next: ${p.label(it)}" } ?: p.returns?.let { "Next episode: ${dayLabel(it, p.today)}" } ?: "Caught up"
             else -> shelfName(item.shelf)
         }, Modifier.alpha(.78f))
     }

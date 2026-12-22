@@ -95,6 +95,6 @@ private fun NothingYet(model: TicketModel, art: Modifier) {
         Text("Find a show and tap the last episode you saw. The next one will wait here.", Modifier.alpha(.78f))
     }
     Box(Modifier.height(stubHeight())) {
-        StubFace("Find a show", "", Icons.search, Neutral, Modifier.stubClick { model.go(Screen.Search) })
+        StubFace("Find a show", "", Icons.search, Neutral, Modifier.stubClick { model.newSearch() })
     }
 }

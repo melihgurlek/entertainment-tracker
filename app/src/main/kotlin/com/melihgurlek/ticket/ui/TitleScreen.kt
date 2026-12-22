@@ -54,7 +54,7 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
     val behind = remember(p, shown) { episodes.filter { p.isBehind(it) } }
     val foldable = behind.size > 1 && behind.size < episodes.size
     val hide = foldable && !showOld
-    val rows = remember(p, shown, hide) { episodes.filter { it != p.next && !(hide && p.isBehind(it)) } }
+    val rows = remember(p, shown, hide) { episodes.filter { !(hide && p.isBehind(it)) } }
 
     Column(Modifier.fillMaxSize()) {
         val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 160 } }
@@ -73,8 +73,9 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
                 item {
                     if (p.next != null) Stub(item, shade, { model.tear(item).also { if (it) season = DEFAULT } }, Modifier.padding(horizontal = 20.dp).padding(top = 18.dp))
                     else Text(when {
-                        item.shelf == Shelf.FINISHED -> "Finished"
+                        item.shelf == Shelf.FINISHED || p.finished -> "Finished"
                         p.outCount == 0 -> "Not out yet."
+                        item.shelf != Shelf.WATCHING -> "Caught up"
                         else -> "Caught up. It returns to Continue when the next episode is out."
                     }, Modifier.padding(20.dp), style = Type.strong.copy(fontWeight = FontWeight.W700))
                 }
@@ -154,7 +155,7 @@ private fun SeasonHead(model: TicketModel, item: Item, season: Int, episodes: Li
     }
 }
 
-private fun kindOf(item: Item) = when {
+fun kindOf(item: Item) = when {
     item.isMovie -> "Movie"
     item.title.isAnime -> "Anime"
     else -> "Show"
@@ -218,7 +219,7 @@ private fun EpisodeRow(item: Item, e: Episode, onClick: () -> Unit) {
     val spoken = when {
         !out -> "${p.label(e)}, $text"
         watched -> "${p.label(e)}, watched. Change"
-        e.season == 0 || p.isBehind(e) -> "Mark ${p.label(e)} watched"
+        e.season == 0 || e == p.next || p.isBehind(e) -> "Mark ${p.label(e)} watched"
         else -> "Mark up to ${p.label(e)} watched"
     }
     Row(
@@ -228,7 +229,7 @@ private fun EpisodeRow(item: Item, e: Episode, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("${e.number}", Modifier.widthIn(min = 44.dp).alpha(.8f), style = Type.strong)
-        Text(text, Modifier.weight(1f))
+        Text(text, Modifier.weight(1f), style = if (e == p.next) Type.strong else Type.body)
         Box(Modifier.size(24.dp)) { if (watched) Icon(Icons.check, null, Modifier.size(22.dp)) }
     }
 }

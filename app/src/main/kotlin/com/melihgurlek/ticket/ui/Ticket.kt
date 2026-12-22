@@ -127,8 +127,9 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
                 contentDescription = spoken
                 role = Role.Button
                 onClick { tear(); true }
-            }, outlined = now.done)
+            }, outlined = !now.done)
         falling?.let {
+            // Filled as it falls: this one is watched now.
             StubFace(it.label, it.name, Icons.check, shade, Modifier
                 .graphicsLayer {
                     val t = fall.value

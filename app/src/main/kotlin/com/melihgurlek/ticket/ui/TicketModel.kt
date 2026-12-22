@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -246,6 +247,16 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
     private fun write(block: suspend () -> Unit) { viewModelScope.launch { writes.withLock { block() } } }
 
     // Search
+
+    /** Goes up each time a new search starts, so the box takes the keyboard again. */
+    var searches by mutableIntStateOf(0); private set
+
+    /** From the search button: an empty box. Going back to Search from a title keeps the results. */
+    fun newSearch() {
+        type("")
+        searches++
+        go(Screen.Search)
+    }
 
     fun type(text: String) {
         query = text

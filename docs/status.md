@@ -45,6 +45,10 @@
 - [x] Export, import, Android Auto Backup
 
 **Phase 5, polish**
+- [x] Seven small fixes from two critics
+- [ ] Release dates for movies and unstarted shows
+- [ ] Short description and last watched date on the title page
+- [ ] Automatic backup to a folder
 - [ ] Motion, haptics, dark/light, large text, TalkBack
 - [x] Speed check with 300+ titles: nothing to fix
 - [ ] Release key, together with the final name
@@ -155,3 +159,12 @@
   risk losing text), a deleted title being asked for once a day (one request), the date changing at midnight with
   the app open (fixed by reopening it), and the TMDB key inside the APK (known, personal use only).
 - For the accessibility pass: rating stars are 38 dp wide, and design.md asks for 48.
+
+### 2026-12-22, two critics
+- One used the app on the emulator with 38 titles, one compared it with other trackers. Both: marking the next episode is very
+  good, everything around it is thin (what's coming, what a title was about, when it was watched).
+- Fixed: Library tabs shared one scroll position; Search kept the last query; a finished show moved to Watchlist
+  said it would return; the check was filled before watching and outlined after; the next episode was missing from the
+  list; own titles in search had no year or type; landscape was broken, so the app is portrait only.
+- Decided: no rewatching for now, Melih almost never does. A widget is the best later idea. Known and left: US episodes
+  can show as ready up to a day early, because TMDB gives the local air date without a time.
