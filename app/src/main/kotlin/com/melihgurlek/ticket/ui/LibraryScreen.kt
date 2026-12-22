@@ -49,18 +49,22 @@ private enum class Filter(val label: String, val match: (Item) -> Boolean) {
 
 @Composable
 fun LibraryScreen(model: TicketModel) {
-    var shelf by rememberSaveable { mutableStateOf(Shelf.WATCHING) }
+    var picked by rememberSaveable { mutableStateOf(Shelf.WATCHING) }
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
+    // A movie is never half watched, so that tab would always be empty.
+    val shelves = if (filter == Filter.MOVIES) Shelf.entries - Shelf.WATCHING else Shelf.entries
+    val shelf = picked.takeIf { it in shelves } ?: Shelf.WATCHLIST
     val list = model.items.orEmpty().values.filter { it.shelf == shelf && filter.match(it) }.sortedByDescending { it.entry!!.activeAt }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 16.dp)) {
-            Shelf.entries.forEach { s ->
-                Tab(s.name.lowercase().replaceFirstChar(Char::uppercase), s == shelf) { shelf = s }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Picker(filter.label, Filter.entries.map { it to it.label }, { filter = it })
+        // Above the tabs, because it applies to all of them.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Picker(filter.label, Filter.entries.map { it to it.label }, { filter = it }, Modifier.weight(1f, fill = false), Type.title)
             IconAction(Icons.settings, "Settings") { model.go(Screen.Settings) }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+            shelves.forEach { s ->
+                Tab(s.name.lowercase().replaceFirstChar(Char::uppercase), s == shelf) { picked = s }
+            }
         }
         if (list.isEmpty()) Text(
             if (shelf == Shelf.DROPPED && filter == Filter.ALL) "Nothing dropped. To stop following something, open it, tap the three dots and choose Drop." else "Nothing here yet.",

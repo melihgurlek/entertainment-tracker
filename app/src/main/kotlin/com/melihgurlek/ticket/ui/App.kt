@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -120,14 +121,14 @@ fun IconAction(icon: ImageVector, name: String, onClick: () -> Unit) =
 
 /** A line of text that opens a short list. */
 @Composable
-fun <T> Picker(value: String, options: List<Pair<T, String>>, onPick: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> Picker(value: String, options: List<Pair<T, String>>, onPick: (T) -> Unit, modifier: Modifier = Modifier, style: TextStyle = Type.strong) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         Row(
             Modifier.heightIn(min = 48.dp).clickable(role = Role.DropdownList) { open = true }.padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(value, Modifier.weight(1f, fill = false), style = Type.strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, Modifier.weight(1f, fill = false), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.down, null, Modifier.padding(start = 4.dp).size(18.dp))
         }
         DropdownMenu(open, { open = false }, containerColor = Color.White) {

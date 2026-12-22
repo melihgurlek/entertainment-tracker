@@ -9,6 +9,8 @@ quiet. The working reference is `docs/mockups/one-ticket.html`.
 - **Seasons:** a row of tabs like Library's, never a dropdown; it was missed on the phone. Shows numbered straight
   through use ranges ("62 to 77"). Under it, one row only: how much is watched (tap to fold those episodes) and
   a plain text button for the rest. The hint about tapping an episode shows only until the first mark.
+- **Library:** what is shown ("Everything", "Anime") is the page title and a picker, above the tabs because it
+  applies to all of them. Movies have no Watching tab.
 - **Colour:** taken from the poster. Its strongest hue at 19% lightness and at most 27% saturation fills the
   screen, with white text; the paper is the same hue at 94%. Library, Search and Settings are neutral
   `#20272B` with paper `#EDF0F1`. There is no light theme and no accent colour.

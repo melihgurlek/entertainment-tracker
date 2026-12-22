@@ -132,3 +132,5 @@
 - Melih: the labels under Library posters were noise and the order looked random (it was last touched, which nobody can
   see). Now three groups carry the status, and only a coming date is written under a poster.
 - Finished shows now refresh weekly instead of every 60 days, so a revived show comes back within a week.
+- Melih: the "Everything" picker was in an odd place. It sat under the tabs but applied to all of them; now it's the page
+  title above them. With Movies picked, the Watching tab is hidden, since it was always empty.
