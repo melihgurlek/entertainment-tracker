@@ -89,7 +89,7 @@ private fun NavBar(model: TicketModel) = Row(
         ) { Text(name, Modifier.alpha(if (on) 1f else .7f), style = Type.nav) }
     }
     Spacer(Modifier.weight(1f))
-    IconAction(Icons.search, "Search") { model.go(Screen.Search) }
+    IconAction(Icons.search, "Search") { model.newSearch() }
 }
 
 @Composable

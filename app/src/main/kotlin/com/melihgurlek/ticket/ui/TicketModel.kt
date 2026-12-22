@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -136,7 +137,7 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         if (newDay || refreshFailed) viewModelScope.launch { refreshOld() }
     }
 
-    /** Shows in progress daily, finished ones weekly in case a new season is announced, the rest every 60 days; TMDB doesn't allow copies older than 6 months. */
+    /** Shows in progress daily, weekly what may get a new season or a new date, the rest every 60 days; TMDB doesn't allow copies older than 6 months. */
     private suspend fun refreshOld() = refreshing.withLock {
         refreshFailed = false
         val now = System.currentTimeMillis()
@@ -144,6 +145,7 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
             val days = when {
                 it.shelf == Shelf.WATCHING -> 1
                 it.shelf == Shelf.FINISHED && !it.isMovie -> 7
+                it.comes != null || !it.isMovie && it.progress.outCount == 0 -> 7
                 else -> 60
             }
             if (now - it.title.fetchedAt > days * 86_400_000L) try {
@@ -196,6 +198,7 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
 
     /** False while the last stub is still falling, so a double tap can't mark two episodes. */
     fun tear(item: Item): Boolean {
+        if (item.isMovie && item.comes != null) return false
         val now = System.currentTimeMillis()
         if (now - tornAt < TEAR_MS + 40) return false
         if (item.isMovie) {
@@ -246,6 +249,16 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
     private fun write(block: suspend () -> Unit) { viewModelScope.launch { writes.withLock { block() } } }
 
     // Search
+
+    /** Goes up each time a new search starts, so the box takes the keyboard again. */
+    var searches by mutableIntStateOf(0); private set
+
+    /** From the search button: an empty box. Going back to Search from a title keeps the results. */
+    fun newSearch() {
+        type("")
+        searches++
+        go(Screen.Search)
+    }
 
     fun type(text: String) {
         query = text

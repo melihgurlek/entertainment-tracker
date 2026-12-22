@@ -4,7 +4,7 @@
 quiet. The working reference is `docs/mockups/one-ticket.html`.
 
 - **Stub:** the only thing that marks the next episode, on Continue and on the title page; movies get the
-  same one. Paper colour, big label ("Episode 29"), episode name under it, round check button. Bitten top
+  same one. Paper colour, big label ("Episode 29"), episode name under it, round check button: an outline until it's watched, then filled. Bitten top
   corners and a perforated edge. It falls for 480 ms, with a haptic tick, and the next one is already there.
 - **Seasons:** a row of tabs like Library's, never a dropdown; it was missed on the phone. Shows numbered straight
   through use ranges ("62 to 77"). Under it, one row only: how much is watched (tap to fold those episodes) and

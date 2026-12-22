@@ -59,8 +59,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.melihgurlek.ticket.core.dayLabel
 import com.melihgurlek.ticket.data.Item
 import com.melihgurlek.ticket.data.Tmdb
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 /** Rounded at the bottom, with a bite out of each top corner where it meets the poster. */
@@ -79,17 +81,21 @@ private object StubShape : Shape {
     }
 }
 
-private data class StubText(val label: String, val name: String, val done: Boolean = false)
+private data class StubText(val label: String, val name: String, val done: Boolean = false, val out: Boolean = true)
 
 private fun stubText(item: Item): StubText? {
     if (item.isMovie) {
         if (item.movieWatched) return StubText("Watched", "", done = true)
+        item.comes?.let { return StubText(comesLabel(it, item.progress.today), "", out = false) }
         val m = item.title.runtime ?: return StubText("Not watched", "")
         return StubText(if (m < 60) "${m}m" else "${m / 60}h ${m % 60}m", "")
     }
     val next = item.progress.next ?: return null
     return StubText(item.progress.label(next), next.name)
 }
+
+/** "Out tomorrow", "Out Friday", "Out 12 Jan". */
+fun comesLabel(day: LocalDate, today: LocalDate) = "Out " + dayLabel(day, today).let { if (it == "Tomorrow") "tomorrow" else it }
 
 @Composable
 fun stubHeight(): Dp = 104.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
@@ -115,20 +121,23 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
     }
     val spoken = when {
         now == null -> ""
+        !now.out -> "${item.title.name}, ${now.label}"
         !item.isMovie -> "Mark ${item.title.name}, ${now.label} watched"
         now.done -> "${item.title.name}, watched. Unmark"
         else -> "Mark ${item.title.name} watched"
     }
     Box(modifier.fillMaxWidth().height(stubHeight())) {
-        if (now != null) StubFace(now.label, now.name, Icons.check, shade, Modifier
+        if (now != null && !now.out) StubFace(now.label, now.name, null, shade, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
+        else if (now != null) StubFace(now.label, now.name, Icons.check, shade, Modifier
             .clip(StubShape)
             .clickable(onClick = tear)
             .clearAndSetSemantics {
                 contentDescription = spoken
                 role = Role.Button
                 onClick { tear(); true }
-            }, outlined = now.done)
+            }, outlined = !now.done)
         falling?.let {
+            // Filled as it falls: this one is watched now.
             StubFace(it.label, it.name, Icons.check, shade, Modifier
                 .graphicsLayer {
                     val t = fall.value
@@ -145,7 +154,7 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
 }
 
 @Composable
-fun StubFace(label: String, name: String, icon: ImageVector, shade: Shade, modifier: Modifier = Modifier, outlined: Boolean = false) {
+fun StubFace(label: String, name: String, icon: ImageVector?, shade: Shade, modifier: Modifier = Modifier, outlined: Boolean = false) {
     Row(
         modifier.fillMaxSize().background(shade.paper).drawBehind {
             // Perforation along the tear line.
@@ -164,6 +173,7 @@ fun StubFace(label: String, name: String, icon: ImageVector, shade: Shade, modif
             if (name.isNotEmpty()) Text(name, Modifier.padding(top = 3.dp), color = shade.screen, style = Type.stubName,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        if (icon == null) return@Row
         val circle = Modifier.size(52.dp)
         Box(
             if (outlined) circle.border(2.5.dp, shade.screen, CircleShape) else circle.background(shade.screen, CircleShape),

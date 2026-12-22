@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.core.continueKey
 import com.melihgurlek.ticket.core.dayLabel
+import com.melihgurlek.ticket.core.latest
 import com.melihgurlek.ticket.data.Item
 import java.time.LocalDate
 import java.time.ZoneId
@@ -70,14 +72,20 @@ fun LibraryScreen(model: TicketModel) {
             if (shelf == Shelf.DROPPED && filter == Filter.ALL) "Nothing dropped. To stop following something, open it, tap the three dots and choose Drop." else "Nothing here yet.",
             Modifier.padding(20.dp).alpha(.78f))
         else LazyVerticalGrid(
-            GridCells.Adaptive(100.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
+            // Each list starts at its own top.
+            GridCells.Adaptive(100.dp), Modifier.fillMaxSize(), key(shelf, filter) { rememberLazyGridState() }, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (shelf != Shelf.WATCHING) items(list, key = { it.id }) { Cover(model, it) }
-            else for ((name, group) in watchingGroups(list)) {
+            val groups = when (shelf) {
+                Shelf.WATCHING -> watchingGroups(list)
+                Shelf.WATCHLIST -> watchlistGroups(list)
+                else -> emptyList()
+            }
+            if (groups.isEmpty()) items(list, key = { it.id }) { Cover(model, it) }
+            else for ((name, group) in groups) {
                 if (group.isEmpty()) continue
-                item(key = name, span = { GridItemSpan(maxLineSpan) }) { Text(name, Modifier.padding(top = 6.dp).semantics { heading() }, style = Type.row) }
-                items(group, key = { it.id }) { Cover(model, it, it.progress.returns?.let { day -> dayLabel(day, it.progress.today) }) }
+                if (name.isNotEmpty()) item(key = name, span = { GridItemSpan(maxLineSpan) }) { Text(name, Modifier.padding(top = 6.dp).semantics { heading() }, style = Type.row) }
+                items(group, key = { it.id }) { Cover(model, it, it.comes?.let { day -> dayLabel(day, it.progress.today) }) }
             }
         }
     }
@@ -87,13 +95,23 @@ fun LibraryScreen(model: TicketModel) {
 private fun watchingGroups(list: List<Item>): List<Pair<String, List<Item>>> {
     val zone = ZoneId.systemDefault()
     val (ready, caughtUp) = list.partition { it.waiting }
-    val (dated, undated) = caughtUp.partition { it.progress.returns != null }
+    val (dated, undated) = caughtUp.partition { it.comes != null }
     return listOf(
         // The same order as Continue.
         "Ready to watch" to ready.sortedByDescending { continueKey(it.entry!!.activeAt, it.progress.next, zone) },
-        "Coming up" to dated.sortedBy { it.progress.returns },
-        "No date yet" to undated,
+        "Coming up" to dated.sortedBy { it.comes },
+        "Caught up" to undated,
     )
+}
+
+/** No groups when everything can be watched. What came out since it was added moves to the front. */
+private fun watchlistGroups(list: List<Item>): List<Pair<String, List<Item>>> {
+    val zone = ZoneId.systemDefault()
+    val (coming, rest) = list.partition { it.comes != null }
+    val (undated, out) = rest.partition { !it.isMovie && it.progress.outCount == 0 }
+    val ready = out.sortedByDescending { latest(it.entry!!.activeAt, it.title.released, zone) }
+    if (coming.isEmpty() && undated.isEmpty()) return listOf("" to ready)
+    return listOf("Ready to watch" to ready, "Coming up" to coming.sortedBy { it.comes }, "No date yet" to undated)
 }
 
 @Composable

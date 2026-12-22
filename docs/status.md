@@ -45,6 +45,10 @@
 - [x] Export, import, Android Auto Backup
 
 **Phase 5, polish**
+- [x] Seven small fixes from two critics
+- [x] Release dates for movies and unstarted shows
+- [x] Short description and watched dates on the title page
+- [ ] Check that Google backup has run for Ticket on the phone
 - [ ] Motion, haptics, dark/light, large text, TalkBack
 - [x] Speed check with 300+ titles: nothing to fix
 - [ ] Release key, together with the final name
@@ -155,3 +159,16 @@
   risk losing text), a deleted title being asked for once a day (one request), the date changing at midnight with
   the app open (fixed by reopening it), and the TMDB key inside the APK (known, personal use only).
 - For the accessibility pass: rating stars are 38 dp wide, and design.md asks for 48.
+
+### 2026-12-22, two critics
+- One used the app on the emulator with 38 titles, one compared it with other trackers. Both: marking the next episode is very
+  good, everything around it is thin (what's coming, what a title was about, when it was watched).
+- Fixed: Library tabs shared one scroll position; Search kept the last query; a finished show moved to Watchlist
+  said it would return; the check was filled before watching and outlined after; the next episode was missing from the
+  list; own titles in search had no year or type; landscape was broken, so the app is portrait only.
+- Decided: no rewatching for now, Melih almost never does. A widget is the best later idea. Known and left: US episodes
+  can show as ready up to a day early, because TMDB gives the local air date without a time.
+- Done: release dates, descriptions and watched dates. Database version 2; the upgrade only adds two columns and has every
+  title fetched again. Tested from a version 1 database, and by upgrading the phone's own build on the emulator.
+- Decided: no automatic backup to a folder. Google backup is on and Ticket is in its queue, which covers a lost phone; a
+  folder on the phone wouldn't. It hadn't run for Ticket yet on this day.

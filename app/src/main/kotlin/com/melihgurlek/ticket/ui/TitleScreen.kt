@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.melihgurlek.ticket.core.Episode
 import com.melihgurlek.ticket.core.Listing
 import com.melihgurlek.ticket.core.Shelf
+import com.melihgurlek.ticket.core.pastLabel
 import com.melihgurlek.ticket.data.Item
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -54,7 +55,7 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
     val behind = remember(p, shown) { episodes.filter { p.isBehind(it) } }
     val foldable = behind.size > 1 && behind.size < episodes.size
     val hide = foldable && !showOld
-    val rows = remember(p, shown, hide) { episodes.filter { it != p.next && !(hide && p.isBehind(it)) } }
+    val rows = remember(p, shown, hide) { episodes.filter { !(hide && p.isBehind(it)) } }
 
     Column(Modifier.fillMaxSize()) {
         val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 160 } }
@@ -68,13 +69,15 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
             item {
                 if (item.isMovie) MovieHead(model, item, shade) else ShowHead(model, item)
             }
+            item.title.overview?.takeIf { !item.isMovie && p.watched.isEmpty() }?.let { item { Overview(it, Modifier.padding(horizontal = 20.dp).padding(top = 14.dp)) } }
             if (item.entry != null && (writing || item.entry.note != null)) item { Note(item) { model.note(item, it) } }
             if (!item.isMovie) {
                 item {
                     if (p.next != null) Stub(item, shade, { model.tear(item).also { if (it) season = DEFAULT } }, Modifier.padding(horizontal = 20.dp).padding(top = 18.dp))
                     else Text(when {
-                        item.shelf == Shelf.FINISHED -> "Finished"
-                        p.outCount == 0 -> "Not out yet."
+                        item.shelf == Shelf.FINISHED || p.finished -> "Finished"
+                        p.outCount == 0 -> item.comes?.let { comesLabel(it, p.today) } ?: "Not out yet"
+                        item.shelf != Shelf.WATCHING -> "Caught up"
                         else -> "Caught up. It returns to Continue when the next episode is out."
                     }, Modifier.padding(20.dp), style = Type.strong.copy(fontWeight = FontWeight.W700))
                 }
@@ -154,7 +157,7 @@ private fun SeasonHead(model: TicketModel, item: Item, season: Int, episodes: Li
     }
 }
 
-private fun kindOf(item: Item) = when {
+fun kindOf(item: Item) = when {
     item.isMovie -> "Movie"
     item.title.isAnime -> "Anime"
     else -> "Show"
@@ -165,7 +168,8 @@ private fun ShowHead(model: TicketModel, item: Item) = Row(Modifier.padding(hori
     Poster(item.title.poster, item.title.name, Modifier.size(116.dp, 174.dp).clip(RoundedCornerShape(9.dp)))
     Column {
         Text(item.title.name, style = Type.title)
-        Text("${kindOf(item)}\n${item.progress.watchedCount} of ${item.progress.outCount} watched", Modifier.padding(top = 6.dp).alpha(.78f))
+        Text("${kindOf(item)}\n${item.progress.watchedCount} of ${item.progress.outCount} watched" +
+            item.lastWatched?.let { "\nLast watched ${midSentence(pastLabel(it, item.progress.today))}" }.orEmpty(), Modifier.padding(top = 6.dp).alpha(.78f))
         if (item.progress.watchedCount > 0) Stars(model, item)
     }
 }
@@ -176,9 +180,20 @@ private fun MovieHead(model: TicketModel, item: Item, shade: Shade) = Column(Mod
         Poster(item.title.poster, item.title.name, Modifier.fillMaxWidth().aspectRatio(2 / 3f).clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)))
         Stub(item, shade, { model.tear(item) })
         Text(item.title.name, Modifier.padding(top = 18.dp), style = Type.title)
-        Text(kindOf(item), Modifier.padding(top = 4.dp).alpha(.78f))
+        Text(kindOf(item) + item.lastWatched?.let { "\nWatched ${midSentence(pastLabel(it, item.progress.today))}" }.orEmpty(), Modifier.padding(top = 4.dp).alpha(.78f))
         if (item.movieWatched) Stars(model, item)
+        else item.title.overview?.let { Overview(it, Modifier.padding(top = 10.dp)) }
     }
+}
+
+private fun midSentence(day: String) = if (day == "Today" || day == "Yesterday") day.lowercase() else day
+
+/** What it's about, until it's started. Three lines; a tap shows the rest. */
+@Composable
+private fun Overview(text: String, modifier: Modifier) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Text(text, modifier.clickable(onClickLabel = if (open) "Show less" else "Show all") { open = !open }.alpha(.78f),
+        maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -217,8 +232,8 @@ private fun EpisodeRow(item: Item, e: Episode, onClick: () -> Unit) {
     val text = if (out) e.name else e.airDate?.let { "Out ${it.format(if (it.year == p.today.year) Day else DayYear)}" } ?: "Not out yet"
     val spoken = when {
         !out -> "${p.label(e)}, $text"
-        watched -> "${p.label(e)}, watched. Change"
-        e.season == 0 || p.isBehind(e) -> "Mark ${p.label(e)} watched"
+        watched -> "${p.label(e)}, watched${item.watchedOn[e.id]?.let { " ${midSentence(pastLabel(it, p.today))}" }.orEmpty()}. Change"
+        e.season == 0 || e == p.next || p.isBehind(e) -> "Mark ${p.label(e)} watched"
         else -> "Mark up to ${p.label(e)} watched"
     }
     Row(
@@ -228,7 +243,8 @@ private fun EpisodeRow(item: Item, e: Episode, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("${e.number}", Modifier.widthIn(min = 44.dp).alpha(.8f), style = Type.strong)
-        Text(text, Modifier.weight(1f))
+        Text(text, Modifier.weight(1f), style = if (e == p.next) Type.strong else Type.body)
+        if (watched) item.watchedOn[e.id]?.let { Text(pastLabel(it, p.today)) }
         Box(Modifier.size(24.dp)) { if (watched) Icon(Icons.check, null, Modifier.size(22.dp)) }
     }
 }

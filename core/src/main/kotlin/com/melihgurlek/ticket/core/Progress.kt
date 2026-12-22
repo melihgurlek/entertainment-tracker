@@ -99,5 +99,7 @@ fun shelfOf(kind: Kind, listing: Listing, progress: Progress, movieWatched: Bool
  * Order of Continue, latest first: when it was last touched, or when the episode that is up next came
  * out. A backlog doesn't jump forward every week, because its next episode came out long ago.
  */
-fun continueKey(activeAt: Long, next: Episode?, zone: ZoneId): Long =
-    maxOf(activeAt, next?.airDate?.atStartOfDay(zone)?.toInstant()?.toEpochMilli() ?: 0)
+fun continueKey(activeAt: Long, next: Episode?, zone: ZoneId): Long = latest(activeAt, next?.airDate, zone)
+
+fun latest(at: Long, day: LocalDate?, zone: ZoneId): Long =
+    maxOf(at, day?.atStartOfDay(zone)?.toInstant()?.toEpochMilli() ?: 0)
