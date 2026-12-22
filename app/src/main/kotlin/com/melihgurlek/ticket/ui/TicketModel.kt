@@ -22,6 +22,7 @@ import com.melihgurlek.ticket.core.Listing
 import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.core.Tint
 import com.melihgurlek.ticket.core.continueKey
+import com.melihgurlek.ticket.core.matchOf
 import com.melihgurlek.ticket.data.BadBackup
 import com.melihgurlek.ticket.data.Backup
 import com.melihgurlek.ticket.data.Gone
@@ -242,6 +243,11 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /** The user's own titles that match what's typed. */
+    fun mine(): List<Item> = items.orEmpty().values.filter { it.entry != null }
+        .mapNotNull { item -> matchOf(item.title.name, query)?.let { item to it } }
+        .sortedWith(compareBy<Pair<Item, Int>> { it.second }.thenByDescending { it.first.entry!!.activeAt }).map { it.first }
 
     fun itemOf(r: SearchResult) = items.orEmpty().values.find { it.title.kind == r.kind && it.title.sourceId == r.sourceId }
 

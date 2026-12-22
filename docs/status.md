@@ -34,6 +34,7 @@
 
 **Phase 3, Library and title page**
 - [x] Library grid with states and filter
+- [x] Find your own titles by name, gear icon for Settings (Melih, from using it)
 - [x] Title page: seasons, "watched up to here", rating, note
 - [x] Make other seasons and marking many episodes obvious (Melih, from using it)
 
@@ -124,3 +125,6 @@
   over an open sheet (fixed) and mistakes in its own instructions (corrected).
 - Melih: the new season header was crowded. Now it's one row, the watched count folds the watched episodes, and the hint
   shows only until the first mark.
+- Melih: the settings icon looked like a filter, Library had no search, and Drop was hard to find. Now a gear; the one
+  search box shows your own titles first, offline too, rather than a second box in Library; the empty Dropped tab
+  says where Drop is.

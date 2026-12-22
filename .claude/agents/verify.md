@@ -52,7 +52,8 @@ Ready: `texts` shows `Nothing in progress` and `Find a show`. The app starts emp
    message within 1 s. Pass: `Imported N titles`, and Continue has the same episodes as before.
    Delete only that file at the end.
 9. **Offline restart.** `adb shell cmd connectivity airplane-mode enable; adb shell am force-stop $P`, start again.
-   Pass: Continue shows the same episodes with posters, `tap "Mark One Piece"` works, and Search says it needs a connection.
+   Pass: Continue shows the same episodes with posters, `tap "Mark One Piece"` works, `find_title "frieren"` shows it under
+   `In your library`, and below that it says new titles need a connection.
    Always finish with `adb shell cmd connectivity airplane-mode disable`.
 
 ## Evidence

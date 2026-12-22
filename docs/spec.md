@@ -11,7 +11,7 @@ Two tabs, plus search and a title page.
    opens here, or on Library when nothing is in progress.
 2. **Library:** poster grid with Watching / Watchlist / Finished / Dropped, and one filter: all, movies,
    shows, anime. Watching shows the next episode under each poster, or "Caught up".
-3. **Search:** one box for everything. A result has one button, Add. Open it to mark episodes or a
+3. **Search:** one box for everything. Your own titles come first, offline too, then TMDB. A result has one button, Add. Open it to mark episodes or a
    movie watched.
 4. **Title page:** poster, short facts, the same stub, every season as a tab, episodes, one button
    for the rest of a season, optional rating. A menu holds private note, move to Watchlist, drop and remove.

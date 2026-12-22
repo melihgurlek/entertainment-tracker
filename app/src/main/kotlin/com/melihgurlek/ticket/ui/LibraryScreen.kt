@@ -55,7 +55,9 @@ fun LibraryScreen(model: TicketModel) {
             Picker(filter.label, Filter.entries.map { it to it.label }, { filter = it })
             IconAction(Icons.settings, "Settings") { model.go(Screen.Settings) }
         }
-        if (list.isEmpty()) Text("Nothing here yet.", Modifier.padding(20.dp).alpha(.78f))
+        if (list.isEmpty()) Text(
+            if (shelf == Shelf.DROPPED && filter == Filter.ALL) "Nothing dropped. To stop following something, open it, tap the three dots and choose Drop." else "Nothing here yet.",
+            Modifier.padding(20.dp).alpha(.78f))
         else LazyVerticalGrid(
             GridCells.Adaptive(100.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
