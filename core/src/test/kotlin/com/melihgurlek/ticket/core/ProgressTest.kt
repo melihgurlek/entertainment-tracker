@@ -67,6 +67,14 @@ class ProgressTest {
         assertEquals(listOf(4, 5, 6), progress(eps, 6).from(eps[3]).map { it.number })
     }
 
+    @Test fun `last is the furthest watched, not a special or a season to come`() {
+        val eps = season(0, 1..2, null) + season(1, 1..3) + season(2, 1..3, today.plusDays(9))
+        assertEquals(null, progress(eps).last)
+        val p = Progress(eps, eps.filter { it.season < 2 }.map { it.id }.toSet(), today, false)
+        assertEquals(1 to 3, p.last!!.let { it.season to it.number })
+        assertEquals(null, p.next)
+    }
+
     @Test fun `shelves`() {
         val done = progress(season(1, 1..2), 2, ended = true)
         val none = progress(emptyList())

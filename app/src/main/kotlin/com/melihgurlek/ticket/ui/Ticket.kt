@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,10 +61,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.core.dayLabel
 import com.melihgurlek.ticket.data.Item
 import com.melihgurlek.ticket.data.Tmdb
 import java.time.LocalDate
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 /** Rounded at the bottom, with a bite out of each top corner where it meets the poster. */
@@ -81,17 +85,26 @@ private object StubShape : Shape {
     }
 }
 
-private data class StubText(val label: String, val name: String, val done: Boolean = false, val out: Boolean = true)
+private data class StubText(val label: String, val name: String, val done: Boolean = false, val out: Boolean = true, val stamped: Boolean = false)
 
-private fun stubText(item: Item): StubText? {
+private fun stubText(item: Item): StubText {
     if (item.isMovie) {
         if (item.movieWatched) return StubText("Watched", "", done = true)
         item.comes?.let { return StubText(comesLabel(it, item.progress.today), "", out = false) }
         val m = item.title.runtime ?: return StubText("Not watched", "")
         return StubText(if (m < 60) "${m}m" else "${m / 60}h ${m % 60}m", "")
     }
-    val next = item.progress.next ?: return null
-    return StubText(item.progress.label(next), next.name)
+    val p = item.progress
+    p.next?.let { return StubText(p.label(it), it.name) }
+    // Under the last stub: why there is no other one.
+    val comes = item.comes?.let { comesLabel(it, p.today) }
+    return when {
+        item.shelf == Shelf.FINISHED || p.finished -> StubText("Finished", "", out = false, stamped = true)
+        p.outCount == 0 -> StubText(comes ?: "Not out yet", "", out = false)
+        comes != null -> StubText("Caught up", "Next episode ${comes.replaceFirstChar { it.lowercase() }}", out = false)
+        item.shelf == Shelf.WATCHING -> StubText("Caught up", "Returns to Continue with the next episode", out = false)
+        else -> StubText("Caught up", "", out = false)
+    }
 }
 
 /** "Out tomorrow", "Out Friday", "Out 12 Jan". */
@@ -100,7 +113,7 @@ fun comesLabel(day: LocalDate, today: LocalDate) = "Out " + dayLabel(day, today)
 @Composable
 fun stubHeight(): Dp = 104.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
 
-/** Tap to tear it off. The next episode is already underneath. */
+/** Tap to tear it off. The next episode is already underneath, or "Caught up" after the last one. */
 @Composable
 fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
@@ -108,27 +121,35 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
     val fall = remember(item.id) { Animatable(0f) }
     var falling by remember(item.id) { mutableStateOf<StubText?>(null) }
     val now = stubText(item)
+    val latest by rememberUpdatedState(now)
+    // 0 is a stamp still in the air, 1 is on the paper.
+    val press = remember(item.id) { Animatable(1f) }
     val tear: () -> Unit = {
         if (onTear()) {
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             falling = now
             scope.launch {
                 fall.snapTo(0f)
+                press.snapTo(0f)
                 fall.animateTo(1f, tween(TEAR_MS, easing = CubicBezierEasing(.45f, 0f, .85f, .55f)))
                 falling = null
+                if (latest.stamped) {
+                    press.animateTo(1f, tween(STAMP_MS, easing = CubicBezierEasing(.6f, 0f, 1f, .6f)))
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                } else press.snapTo(1f)
             }
         }
     }
     val spoken = when {
-        now == null -> ""
-        !now.out -> "${item.title.name}, ${now.label}"
+        !now.out -> listOf(item.title.name, now.label, now.name).filter { it.isNotEmpty() }.joinToString()
         !item.isMovie -> "Mark ${item.title.name}, ${now.label} watched"
         now.done -> "${item.title.name}, watched. Unmark"
         else -> "Mark ${item.title.name} watched"
     }
     Box(modifier.fillMaxWidth().height(stubHeight())) {
-        if (now != null && !now.out) StubFace(now.label, now.name, null, shade, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
-        else if (now != null) StubFace(now.label, now.name, Icons.check, shade, Modifier
+        if (now.stamped) StampFace(now.label, shade, { press.value }, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
+        else if (!now.out) StubFace(now.label, now.name, null, shade, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
+        else StubFace(now.label, now.name, Icons.check, shade, Modifier
             .clip(StubShape)
             .clickable(onClick = tear)
             .clearAndSetSemantics {
@@ -151,6 +172,23 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
                 .clearAndSetSemantics {})
         }
     }
+}
+
+/** The ticket after the last episode of all, with [label] stamped across it. */
+@Composable
+private fun StampFace(label: String, shade: Shade, press: () -> Float, modifier: Modifier) = Box(modifier) {
+    StubFace("", "", null, shade)
+    Text(
+        label.uppercase(Locale.ENGLISH),
+        Modifier.align(Alignment.Center).graphicsLayer {
+            val t = press()
+            rotationZ = -5f
+            scaleX = 2.2f - 1.2f * t
+            scaleY = scaleX
+            alpha = (t * 3).coerceAtMost(1f)
+        }.border(3.dp, shade.screen, RoundedCornerShape(7.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
+        color = shade.screen, style = Type.stamp, maxLines = 1, softWrap = false,
+    )
 }
 
 @Composable
