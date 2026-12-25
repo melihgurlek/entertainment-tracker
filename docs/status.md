@@ -51,6 +51,7 @@
 - [x] Give the last episode its tear too, on Continue and the title page (Melih, from using it)
 - [x] Open a caught-up show on the last watched season (Melih, from using it)
 - [x] A stamp for finishing a show
+- [x] Stamp "Caught up" too, and keep watched episodes in view while unmarking (Melih, from using it)
 - [ ] Check that Google backup has run for Ticket on the phone
 - [x] Large text and TalkBack labels
 - [ ] Listen to it once with TalkBack on
@@ -208,3 +209,10 @@
 - "Caught up" with a date was seen on the phone and looks right.
 - Melih, after trying it: "Unmark" in the menu isn't needed, so it's gone again. Unmarking felt long mostly because the page
   opened on the wrong season.
+
+### 2026-12-25, stamp for everyone
+- Melih: "there is no stamp". It worked, but only for shows that have ended, and that was 1 of the 5 on the phone with nothing left to
+  watch. Now "Caught up" is stamped too, with the next date under it, or that there's none yet.
+- Fixed: unmarking an episode in a fully watched season folded the watched ones away, so each further unmark meant unfolding and
+  scrolling again. They now stay open until you change season or leave.
+- Checked on the emulator: three unmarks in a row, the stamp on both screens, and at double text size, where it was cut off at first.
