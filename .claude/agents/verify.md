@@ -45,7 +45,7 @@ Ready: `texts` shows `Nothing in progress` and `Find a show`. The app starts emp
 6. **Movie and Library.** `find_title "dune part two"`, `tap "Add Dune: Part Two"`. `tap Library`, `tap Watchlist`. Pass: it's
    there. `tap "Dune"`, `tap "Mark Dune"`. Pass: `Watched`; Library's Finished tab has it.
 7. **Last episode.** `find_title "fleabag"`, open it, `tap "Series 2"`, `tap "Mark season watched"` or `tap "Mark up to here"`. Pass: the stub
-   has a FINISHED stamp. `tap "More for Fleabag"`, `tap "Unmark S2 E6"`, `tap Continue`, `tap "Go to Fleabag"`, `tap "Mark Fleabag"`, wait 3 s, `shot`. Pass: Continue
+   has a FINISHED stamp. Swipe up, `tap "S2 E6, watched"`, `tap Continue`, `tap "Go to Fleabag"`, `tap "Mark Fleabag"`, wait 3 s, `shot`. Pass: Continue
    has turned to another show and Fleabag is gone. `tap Undo` at once if you want it back.
 8. **Remove asks first.** `tap Continue`, `tap "Go to One Piece"`, `tap "Open One Piece"`, `tap "More for One Piece"`, `tap Remove`. Pass: it names the number of
    episodes. `tap Keep`. Pass: nothing changed.

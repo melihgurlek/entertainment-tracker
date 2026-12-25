@@ -49,7 +49,7 @@
 - [x] Release dates for movies and unstarted shows
 - [x] Short description and watched dates on the title page
 - [x] Give the last episode its tear too, on Continue and the title page (Melih, from using it)
-- [x] Unmark the last watched episode from the menu (Melih, from using it)
+- [x] Open a caught-up show on the last watched season (Melih, from using it)
 - [x] A stamp for finishing a show
 - [ ] Check that Google backup has run for Ticket on the phone
 - [x] Large text and TalkBack labels
@@ -206,3 +206,5 @@
 - Decided: keep the tear, no shredding or rolling up; the poster is a ticket, and tickets tear. Finishing a show is rare, so
   that gets a stamp. "Caught up" stays quiet.
 - "Caught up" with a date was seen on the phone and looks right.
+- Melih, after trying it: "Unmark" in the menu isn't needed, so it's gone again. Unmarking felt long mostly because the page
+  opened on the wrong season.

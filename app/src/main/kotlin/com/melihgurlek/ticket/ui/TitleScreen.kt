@@ -250,7 +250,6 @@ private fun menu(model: TicketModel, item: Item, write: () -> Unit, ask: (SheetC
     val actions = buildList<Pair<String, () -> Unit>> {
         if (shelf == null) add("Add to Watchlist" to { model.move(item, Listing.WATCHLIST, "Added to Watchlist") })
         else {
-            item.progress.last?.let { add("Unmark ${item.progress.label(it)}" to { model.unmark(item, listOf(it)) }) }
             if (item.entry?.note == null) add("Add a private note" to write)
             if (shelf != Shelf.WATCHLIST && !item.movieWatched) add("Move to Watchlist" to { model.move(item, Listing.WATCHLIST, "Moved to Watchlist") })
             if (shelf == Shelf.DROPPED) add("Pick it up again" to { model.move(item, if (item.isMovie) Listing.WATCHLIST else Listing.WATCHING, "Picked up again") })
