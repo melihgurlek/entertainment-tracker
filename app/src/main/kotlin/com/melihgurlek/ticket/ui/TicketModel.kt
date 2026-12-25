@@ -97,6 +97,7 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
 
     /** Continue keeps its order while it's open, so nothing moves under a thumb. */
     private var order by mutableStateOf(emptyList<Long>())
+    /** Torn on Continue. Stays there after its last episode until the screen has moved on. */
     private var tearing by mutableStateOf<Long?>(null)
     private var tornAt = 0L
     private var sortedAt = 0L
@@ -168,6 +169,7 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
 
     fun go(to: Screen) {
         if (to == screen) return
+        tearing = null
         when (to) {
             Screen.Continue -> { stack.clear(); sort(); stack += to }
             Screen.Library -> { stack.clear(); stack += Screen.Continue; stack += to }
@@ -195,6 +197,9 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         return ids.mapNotNull(all::get).filter { it.waiting || it.id == tearing }
     }
 
+    /** Continue has shown that [id] is caught up or finished, and moved on. */
+    fun left(id: Long) { if (tearing == id) tearing = null }
+
     // Marking
 
     /** False while the last stub is still falling, so a double tap can't mark two episodes. */
@@ -214,13 +219,12 @@ class TicketModel(app: Application) : AndroidViewModel(app) {
         val last = p.regular.drop(p.regular.indexOf(next) + 1).none { it.isOut(p.today) }
         val finished = last && item.title.ended && p.regular.all { it.isOut(p.today) || it.airDate == null }
         val name = item.title.name
-        tearing = item.id
+        tearing = item.id.takeIf { screen == Screen.Continue }
         // On its own page the stars are already in view.
         val rate = item.id.takeIf { finished && item.entry?.rating == null && screen !is Screen.Title }
         act(if (finished) "$name: finished" else if (last) "$name: caught up" else "${p.label(next)} watched", rate) {
             repo.watch(item, listOf(next))
         }
-        viewModelScope.launch { delay(TEAR_MS.toLong()); tearing = null }
         return true
     }
 

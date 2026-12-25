@@ -48,6 +48,7 @@
 - [x] Seven small fixes from two critics
 - [x] Release dates for movies and unstarted shows
 - [x] Short description and watched dates on the title page
+- [x] Give the last episode its tear too, on Continue and the title page (Melih, from using it)
 - [ ] Check that Google backup has run for Ticket on the phone
 - [x] Large text and TalkBack labels
 - [ ] Listen to it once with TalkBack on
@@ -187,3 +188,11 @@
 - Decided: no work on motion or a light theme. The tear is the one animation that matters, and colour comes from the poster.
 - Done: README with a recording of the tear, and the repository made public. The history and pull requests were searched for keys
   first; none were found. No APK is published, because the TMDB key is inside it.
+
+### 2026-12-25, the last stub
+- Found by Melih using the app: running out of episodes had no animation. The title page removed the stub at once, and on
+  Continue it fell off an empty space before the poster blinked away.
+- Done: the last stub uncovers "Caught up" (with the date of the next episode, if there is one) or "Finished". Continue then
+  turns to the next show, or fades to the empty screen. The title page keeps that stub in place of the line of text.
+- Checked on the emulator: last episode on both screens, with one show and with two, Undo and a swipe during the pause. Going from the end
+  of one season to the next already tore like any other episode. Not seen on screen: "Caught up" with a date.

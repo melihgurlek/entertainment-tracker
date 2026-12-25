@@ -1,7 +1,9 @@
 package com.melihgurlek.ticket.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,13 +21,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.min
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/** How long "Caught up" is shown once the last stub has fallen. */
+private const val HOLD_MS = 900L
 
 private val Top = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
 
@@ -37,8 +44,11 @@ fun ContinueScreen(model: TicketModel) {
         val stub = stubHeight()
         val art = min(456.dp, maxHeight - stub - 144.dp).coerceAtLeast(150.dp)
         val width = min(max(art * 2 / 3, 264.dp), maxWidth - 48.dp)
+        // The last show leaving fades into the empty screen; opening the app to it doesn't.
+        val empty = remember { Animatable(1f) }
         if (list.isEmpty()) {
-            Column(Modifier.align(Alignment.TopCenter).padding(top = 20.dp).width(width)) { NothingYet(model, Modifier.height(art)) }
+            LaunchedEffect(Unit) { empty.animateTo(1f, tween(200)) }
+            Column(Modifier.graphicsLayer { alpha = empty.value }.align(Alignment.TopCenter).padding(top = 20.dp).width(width)) { NothingYet(model, Modifier.height(art)) }
             return@BoxWithConstraints
         }
         val pager = rememberPagerState { list.size }
@@ -49,6 +59,22 @@ fun ContinueScreen(model: TicketModel) {
             val i = list.indexOfFirst { it.id == model.focus }
             if (i >= 0) { pager.scrollToPage(i); model.focus = null }
         }
+        // After its last stub a show stays long enough to read why, then Continue turns to the next one.
+        val spent = list.find { !it.waiting }?.id
+        LaunchedEffect(spent) {
+            if (spent == null) {
+                empty.snapTo(1f) // Undo can come halfway through the fade.
+                return@LaunchedEffect
+            }
+            try {
+                delay(TEAR_MS + HOLD_MS)
+                val i = list.indexOfFirst { it.id == spent }
+                if (list.size == 1) empty.animateTo(0f, tween(200))
+                else if (pager.currentPage == i) pager.animateScrollToPage(if (i < list.lastIndex) i + 1 else i - 1)
+            } finally {
+                model.left(spent) // Also when a swipe takes over.
+            }
+        }
         // As tall as the screen, so a falling stub isn't cut off.
         HorizontalPager(
             pager, Modifier.fillMaxSize(),
@@ -57,7 +83,7 @@ fun ContinueScreen(model: TicketModel) {
             key = { list[it].id },
         ) { page ->
             val item = list.getOrNull(page) ?: return@HorizontalPager
-            Column(Modifier.fillMaxHeight()) {
+            Column(Modifier.fillMaxHeight().graphicsLayer { alpha = if (list.size == 1) empty.value else 1f }) {
                 Poster(item.title.poster, item.title.name, Modifier.fillMaxWidth().height(art).clip(Top)
                     .clickable { model.go(Screen.Title(item.id)) }.semantics { contentDescription = "Open ${item.title.name}" })
                 Stub(item, shadeOf(item), { model.tear(item) })
@@ -76,7 +102,7 @@ fun ContinueScreen(model: TicketModel) {
                     val on = i == at
                     val w by animateDpAsState(if (on) 58.dp else 48.dp, label = "thumb")
                     val a by animateFloatAsState(if (on) 1f else .6f, label = "thumb")
-                    Poster(item.title.poster, item.title.name, Modifier.size(w, w * 1.5f).alpha(a).clip(RoundedCornerShape(5.dp))
+                    Poster(item.title.poster, item.title.name, Modifier.animateItem().size(w, w * 1.5f).alpha(a).clip(RoundedCornerShape(5.dp))
                         .clickable { scope.launch { pager.animateScrollToPage(i) } }
                         .semantics { contentDescription = "Go to ${item.title.name}" }, showName = false)
                 }

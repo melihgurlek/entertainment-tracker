@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.melihgurlek.ticket.core.Shelf
 import com.melihgurlek.ticket.core.dayLabel
 import com.melihgurlek.ticket.data.Item
 import com.melihgurlek.ticket.data.Tmdb
@@ -83,15 +84,24 @@ private object StubShape : Shape {
 
 private data class StubText(val label: String, val name: String, val done: Boolean = false, val out: Boolean = true)
 
-private fun stubText(item: Item): StubText? {
+private fun stubText(item: Item): StubText {
     if (item.isMovie) {
         if (item.movieWatched) return StubText("Watched", "", done = true)
         item.comes?.let { return StubText(comesLabel(it, item.progress.today), "", out = false) }
         val m = item.title.runtime ?: return StubText("Not watched", "")
         return StubText(if (m < 60) "${m}m" else "${m / 60}h ${m % 60}m", "")
     }
-    val next = item.progress.next ?: return null
-    return StubText(item.progress.label(next), next.name)
+    val p = item.progress
+    p.next?.let { return StubText(p.label(it), it.name) }
+    // Under the last stub: why there is no other one.
+    val comes = item.comes?.let { comesLabel(it, p.today) }
+    return when {
+        item.shelf == Shelf.FINISHED || p.finished -> StubText("Finished", "", out = false)
+        p.outCount == 0 -> StubText(comes ?: "Not out yet", "", out = false)
+        comes != null -> StubText("Caught up", "Next episode ${comes.replaceFirstChar { it.lowercase() }}", out = false)
+        item.shelf == Shelf.WATCHING -> StubText("Caught up", "Returns to Continue with the next episode", out = false)
+        else -> StubText("Caught up", "", out = false)
+    }
 }
 
 /** "Out tomorrow", "Out Friday", "Out 12 Jan". */
@@ -100,7 +110,7 @@ fun comesLabel(day: LocalDate, today: LocalDate) = "Out " + dayLabel(day, today)
 @Composable
 fun stubHeight(): Dp = 104.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
 
-/** Tap to tear it off. The next episode is already underneath. */
+/** Tap to tear it off. The next episode is already underneath, or "Caught up" after the last one. */
 @Composable
 fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
@@ -120,15 +130,14 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
         }
     }
     val spoken = when {
-        now == null -> ""
-        !now.out -> "${item.title.name}, ${now.label}"
+        !now.out -> listOf(item.title.name, now.label, now.name).filter { it.isNotEmpty() }.joinToString()
         !item.isMovie -> "Mark ${item.title.name}, ${now.label} watched"
         now.done -> "${item.title.name}, watched. Unmark"
         else -> "Mark ${item.title.name} watched"
     }
     Box(modifier.fillMaxWidth().height(stubHeight())) {
-        if (now != null && !now.out) StubFace(now.label, now.name, null, shade, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
-        else if (now != null) StubFace(now.label, now.name, Icons.check, shade, Modifier
+        if (!now.out) StubFace(now.label, now.name, null, shade, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
+        else StubFace(now.label, now.name, Icons.check, shade, Modifier
             .clip(StubShape)
             .clickable(onClick = tear)
             .clearAndSetSemantics {

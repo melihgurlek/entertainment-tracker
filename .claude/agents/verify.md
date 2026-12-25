@@ -44,14 +44,17 @@ Ready: `texts` shows `Nothing in progress` and `Find a show`. The app starts emp
    Pass: a sheet with `Unmark only this one` and `Go back to Episode 2`. Pick the first. Pass: 4 watched, stub still Episode 6.
 6. **Movie and Library.** `find_title "dune part two"`, `tap "Add Dune: Part Two"`. `tap Library`, `tap Watchlist`. Pass: it's
    there. `tap "Dune"`, `tap "Mark Dune"`. Pass: `Watched`; Library's Finished tab has it.
-7. **Remove asks first.** `tap Continue`, `tap "Go to One Piece"`, `tap "Open One Piece"`, `tap "More for One Piece"`, `tap Remove`. Pass: it names the number of
+7. **Last episode.** `find_title "fleabag"`, open it, `tap "Series 2"`, `tap "Mark season watched"` or `tap "Mark up to here"`. Pass: the stub
+   says `Finished`. Swipe up, `tap "S2 E6, watched"`, `tap Continue`, `tap "Go to Fleabag"`, `tap "Mark Fleabag"`, wait 3 s, `shot`. Pass: Continue
+   has turned to another show and Fleabag is gone. `tap Undo` at once if you want it back.
+8. **Remove asks first.** `tap Continue`, `tap "Go to One Piece"`, `tap "Open One Piece"`, `tap "More for One Piece"`, `tap Remove`. Pass: it names the number of
    episodes. `tap Keep`. Pass: nothing changed.
-8. **Export and import.** `tap Library`, `tap Settings`, `tap Export`, wait 2 s, `tap SAVE`. Pass: `Exported N titles`, and
+9. **Export and import.** `tap Library`, `tap Settings`, `tap Export`, wait 2 s, `tap SAVE`. Pass: `Exported N titles`, and
    `adb shell ls /sdcard/Download` has `stub-<date>.json`. `adb shell pm clear $P`, start again, `tap Library`, `tap Settings`,
    `tap Import`, wait 2 s, tap that file's name (the first, if it's listed twice), and read the
    message within 1 s. Pass: `Imported N titles`, and Continue has the same episodes as before.
    Delete only that file at the end.
-9. **Offline restart.** `adb shell cmd connectivity airplane-mode enable; adb shell am force-stop $P`, start again.
+10. **Offline restart.** `adb shell cmd connectivity airplane-mode enable; adb shell am force-stop $P`, start again.
    Pass: Continue shows the same episodes with posters, `tap "Mark One Piece"` works, `find_title "frieren"` shows it under
    `In your library`, and below that it says new titles need a connection.
    Always finish with `adb shell cmd connectivity airplane-mode disable`.

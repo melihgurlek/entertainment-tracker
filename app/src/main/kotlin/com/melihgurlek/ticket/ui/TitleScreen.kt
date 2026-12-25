@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.melihgurlek.ticket.core.Episode
@@ -74,13 +73,7 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
             if (item.entry != null && (writing || item.entry.note != null)) item { Note(item) { model.note(item, it) } }
             if (!item.isMovie) {
                 item {
-                    if (p.next != null) Stub(item, shade, { model.tear(item).also { if (it) season = DEFAULT } }, Modifier.padding(horizontal = 20.dp).padding(top = 18.dp))
-                    else Text(when {
-                        item.shelf == Shelf.FINISHED || p.finished -> "Finished"
-                        p.outCount == 0 -> item.comes?.let { comesLabel(it, p.today) } ?: "Not out yet"
-                        item.shelf != Shelf.WATCHING -> "Caught up"
-                        else -> "Caught up. It returns to Continue when the next episode is out."
-                    }, Modifier.padding(20.dp), style = Type.strong.copy(fontWeight = FontWeight.W700))
+                    Stub(item, shade, { model.tear(item).also { if (it) season = DEFAULT } }, Modifier.padding(horizontal = 20.dp).padding(top = 18.dp))
                 }
                 if (p.seasons.size > 1) item { Seasons(item, shown) { season = it; showOld = false } }
                 item { SeasonHead(model, item, shown, episodes, showOld.takeIf { foldable }) { showOld = !showOld } }
