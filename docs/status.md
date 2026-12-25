@@ -49,6 +49,8 @@
 - [x] Release dates for movies and unstarted shows
 - [x] Short description and watched dates on the title page
 - [x] Give the last episode its tear too, on Continue and the title page (Melih, from using it)
+- [x] Unmark the last watched episode from the menu (Melih, from using it)
+- [x] A stamp for finishing a show
 - [ ] Check that Google backup has run for Ticket on the phone
 - [x] Large text and TalkBack labels
 - [ ] Listen to it once with TalkBack on
@@ -196,3 +198,11 @@
   turns to the next show, or fades to the empty screen. The title page keeps that stub in place of the line of text.
 - Checked on the emulator: last episode on both screens, with one show and with two, Undo and a swipe during the pause. Going from the end
   of one season to the next already tore like any other episode. Not seen on screen: "Caught up" with a date.
+
+### 2026-12-25, unmark and the stamp
+- Found by Melih: unmarking takes too long once Undo is gone. The menu now has "Unmark S4 E12", always the furthest watched
+  episode. Not on the "Caught up" stub, where a stray tap would erase a mark.
+- Found: a caught-up show opened on a season that isn't out ("0 of 0 watched"). It now opens on the last watched season.
+- Decided: keep the tear, no shredding or rolling up; the poster is a ticket, and tickets tear. Finishing a show is rare, so
+  that gets a stamp. "Caught up" stays quiet.
+- "Caught up" with a date was seen on the phone and looks right.

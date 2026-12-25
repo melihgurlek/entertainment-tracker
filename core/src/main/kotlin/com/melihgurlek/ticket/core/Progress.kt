@@ -37,6 +37,9 @@ class Progress(
 
     private val furthest = regular.indexOfLast { it.id in watched }
 
+    /** The furthest watched episode. */
+    val last: Episode? = regular.getOrNull(furthest)
+
     /** The first released episode after the furthest watched one, so an unmarked old one is no setback. */
     val next: Episode? = regular.drop(furthest + 1).firstOrNull { it.isOut(today) }
     /** When caught up: the day the next episode comes out, if there is one with a date. */

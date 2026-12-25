@@ -67,6 +67,7 @@ sealed interface Found {
 }
 
 const val TEAR_MS = 480
+const val STAMP_MS = 200
 
 /** About ten times a library of 350 titles. */
 private const val MAX_IMPORT = 40 * 1024 * 1024

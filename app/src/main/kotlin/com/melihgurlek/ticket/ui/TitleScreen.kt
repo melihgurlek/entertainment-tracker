@@ -50,7 +50,7 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
     var sheet by remember { mutableStateOf<SheetContent?>(null) }
     val shade = shadeOf(item)
 
-    val shown = season.takeIf { it in p.seasons } ?: p.next?.season ?: p.regular.lastOrNull()?.season ?: 0
+    val shown = season.takeIf { it in p.seasons } ?: p.next?.season ?: p.last?.season ?: p.regular.lastOrNull()?.season ?: 0
     val episodes = p.seasons[shown].orEmpty()
     val behind = remember(p, shown) { episodes.filter { p.isBehind(it) } }
     val foldable = behind.size > 1 && behind.size < episodes.size
@@ -250,6 +250,7 @@ private fun menu(model: TicketModel, item: Item, write: () -> Unit, ask: (SheetC
     val actions = buildList<Pair<String, () -> Unit>> {
         if (shelf == null) add("Add to Watchlist" to { model.move(item, Listing.WATCHLIST, "Added to Watchlist") })
         else {
+            item.progress.last?.let { add("Unmark ${item.progress.label(it)}" to { model.unmark(item, listOf(it)) }) }
             if (item.entry?.note == null) add("Add a private note" to write)
             if (shelf != Shelf.WATCHLIST && !item.movieWatched) add("Move to Watchlist" to { model.move(item, Listing.WATCHLIST, "Moved to Watchlist") })
             if (shelf == Shelf.DROPPED) add("Pick it up again" to { model.move(item, if (item.isMovie) Listing.WATCHLIST else Listing.WATCHING, "Picked up again") })

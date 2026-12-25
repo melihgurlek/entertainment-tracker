@@ -49,6 +49,7 @@ object Type {
     val row = Body.copy(fontSize = 18.sp, lineHeight = 21.sp, fontWeight = FontWeight.W700)
     val title = Body.copy(fontSize = 26.sp, lineHeight = 29.sp, fontWeight = FontWeight.W700, letterSpacing = (-.5).sp)
     val stub = Body.copy(fontSize = 31.sp, lineHeight = 34.sp, fontWeight = FontWeight.W700, letterSpacing = (-.8).sp)
+    val stamp = Body.copy(fontSize = 27.sp, lineHeight = 30.sp, fontWeight = FontWeight.W700, letterSpacing = 2.sp)
     val stubName = Body.copy(lineHeight = 19.sp, fontWeight = FontWeight.W500)
 }
 
