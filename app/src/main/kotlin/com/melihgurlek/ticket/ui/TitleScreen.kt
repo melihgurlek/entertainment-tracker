@@ -79,6 +79,8 @@ fun TitleScreen(model: TicketModel, item: Item, background: Color) {
                 item { SeasonHead(model, item, shown, episodes, showOld.takeIf { foldable }) { showOld = !showOld } }
                 items(rows, key = { it.id }) { e ->
                     EpisodeRow(item, e) {
+                        // Unmarking in a full season makes it one that folds, which would hide the row under the thumb.
+                        if (e.id in p.watched) showOld = true
                         when {
                             e.id !in p.watched -> model.markTo(item, e)
                             e.season == 0 || p.from(e).size == 1 -> model.unmark(item, listOf(e))

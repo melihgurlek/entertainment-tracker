@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -101,9 +102,7 @@ private fun stubText(item: Item): StubText {
     return when {
         item.shelf == Shelf.FINISHED || p.finished -> StubText("Finished", "", out = false, stamped = true)
         p.outCount == 0 -> StubText(comes ?: "Not out yet", "", out = false)
-        comes != null -> StubText("Caught up", "Next episode ${comes.replaceFirstChar { it.lowercase() }}", out = false)
-        item.shelf == Shelf.WATCHING -> StubText("Caught up", "Returns to Continue with the next episode", out = false)
-        else -> StubText("Caught up", "", out = false)
+        else -> StubText("Caught up", comes?.let { "Next episode ${it.replaceFirstChar { c -> c.lowercase() }}" } ?: "No date for the next one yet", out = false, stamped = true)
     }
 }
 
@@ -147,7 +146,7 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
         else -> "Mark ${item.title.name} watched"
     }
     Box(modifier.fillMaxWidth().height(stubHeight())) {
-        if (now.stamped) StampFace(now.label, shade, { press.value }, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
+        if (now.stamped) StampFace(now.label, now.name, shade, { press.value }, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
         else if (!now.out) StubFace(now.label, now.name, null, shade, Modifier.clip(StubShape).clearAndSetSemantics { contentDescription = spoken })
         else StubFace(now.label, now.name, Icons.check, shade, Modifier
             .clip(StubShape)
@@ -174,21 +173,25 @@ fun Stub(item: Item, shade: Shade, onTear: () -> Boolean, modifier: Modifier = M
     }
 }
 
-/** The ticket after the last episode of all, with [label] stamped across it. */
+/** The ticket after its last episode, with [label] stamped across it. */
 @Composable
-private fun StampFace(label: String, shade: Shade, press: () -> Float, modifier: Modifier) = Box(modifier) {
+private fun StampFace(label: String, name: String, shade: Shade, press: () -> Float, modifier: Modifier) = Box(modifier) {
     StubFace("", "", null, shade)
-    Text(
-        label.uppercase(Locale.ENGLISH),
-        Modifier.align(Alignment.Center).graphicsLayer {
-            val t = press()
-            rotationZ = -5f
-            scaleX = 2.2f - 1.2f * t
-            scaleY = scaleX
-            alpha = (t * 3).coerceAtMost(1f)
-        }.border(3.dp, shade.screen, RoundedCornerShape(7.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
-        color = shade.screen, style = Type.stamp, maxLines = 1, softWrap = false,
-    )
+    Column(Modifier.align(Alignment.Center).padding(horizontal = 14.dp), Arrangement.spacedBy(9.dp), Alignment.CenterHorizontally) {
+        BasicText(
+            label.uppercase(Locale.ENGLISH),
+            Modifier.graphicsLayer {
+                val t = press()
+                rotationZ = if (name.isEmpty()) -5f else -3f
+                scaleX = 2.2f - 1.2f * t
+                scaleY = scaleX
+                alpha = (t * 3).coerceAtMost(1f)
+            }.border(3.dp, shade.screen, RoundedCornerShape(7.dp)).padding(horizontal = 14.dp, vertical = if (name.isEmpty()) 6.dp else 3.dp),
+            style = Type.stamp.copy(color = shade.screen), maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 27.sp, stepSize = 1.sp),
+        )
+        if (name.isNotEmpty()) Text(name, color = shade.screen, style = Type.stubName, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 @Composable

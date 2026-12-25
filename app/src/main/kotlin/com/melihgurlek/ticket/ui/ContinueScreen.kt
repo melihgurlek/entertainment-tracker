@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.min
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** How long "Caught up" is shown once the last stub has fallen. */
-private const val HOLD_MS = 900L
+/** How long "Caught up" is shown once it is stamped. */
+private const val HOLD_MS = 1100L
 
 private val Top = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
 
@@ -61,14 +61,13 @@ fun ContinueScreen(model: TicketModel) {
         }
         // After its last stub a show stays long enough to read why, then Continue turns to the next one.
         val spent = list.find { !it.waiting }?.id
-        val finished = list.any { !it.waiting && it.progress.finished }
         LaunchedEffect(spent) {
             if (spent == null) {
                 empty.snapTo(1f) // Undo can come halfway through the fade.
                 return@LaunchedEffect
             }
             try {
-                delay(TEAR_MS + HOLD_MS + if (finished) STAMP_MS + 200 else 0)
+                delay(TEAR_MS + STAMP_MS + HOLD_MS)
                 val i = list.indexOfFirst { it.id == spent }
                 if (list.size == 1) empty.animateTo(0f, tween(200))
                 else if (pager.currentPage == i) pager.animateScrollToPage(if (i < list.lastIndex) i + 1 else i - 1)
